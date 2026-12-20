@@ -35,6 +35,26 @@
 
 答题卡**原图不出内网**,仅脱敏后的答题区图像与评分细则上云调用模型。教师配置的 LLM API Key 以 AES-256-GCM 加密落库。
 
+## 界面预览
+
+> 截图来自本机真实运行环境,学生个人信息已做马赛克脱敏处理。
+
+| 教师登录 | 工作台 |
+|---|---|
+| ![登录](docs/screenshots/01-login.png) | ![工作台](docs/screenshots/02-dashboard.png) |
+
+| 建卷三步向导 | 扫描采集 |
+|---|---|
+| ![建卷向导](docs/screenshots/07-wizard.png) | ![扫描答题卡](docs/screenshots/05-scan.png) |
+
+| 教师复核队列 | 主观题 AI 评分与错误红线标注 |
+|---|---|
+| ![复核队列](docs/screenshots/03-review-queue.png) | ![红线标注](docs/screenshots/04-review-annotation.png) |
+
+| 成绩统计与发布 | 后台管理(只读监督) |
+|---|---|
+| ![成绩统计](docs/screenshots/06-stats.png) | ![运营仪表盘](docs/screenshots/08-admin.png) |
+
 ## 技术栈
 
 | 层 | 选型 |
