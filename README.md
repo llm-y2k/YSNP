@@ -127,11 +127,13 @@ docker run -d --name ysnp -p 3000:3000 \
 
 <!-- TODO: 作者自行替换为真实收款渠道 -->
 
-| 渠道 | 说明 |
+| 渠道 | 收款码 |
 |---|---|
-| 微信赞赏 | (此处放二维码图片,如 `donate/wechat-pay.jpg`) |
-| 支付宝 | (此处放收款码图片,如 `donate/alipay.jpg`) |
-| 爱发电 / Buy Me a Coffee | (此处放链接) |
+| 微信赞赏 | ![微信收款码(待替换为 donate/wechat-pay.jpg)](donate/wechat-pay.jpg) |
+| 支付宝 | ![支付宝收款码(待替换为 donate/alipay.jpg)](donate/alipay.jpg) |
+| 爱发电 / Buy Me a Coffee | (待填写链接) |
+
+把二维码图片放入 [donate/](donate/) 目录即可自动显示,详见该目录说明。
 
 > 打赏纯属自愿,与项目功能、更新频率无任何绑定;项目本身按现状开放。
 
