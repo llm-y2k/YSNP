@@ -152,6 +152,13 @@ docker run -d --name ysnp -p 3000:3000 \
 | 阿里云百炼(通义)token 额度 | (待填写接收账号/转赠方式) |
 | 其他模型平台额度 | (待填写) |
 
+也接受现金打赏 💰:
+
+| 渠道 | 收款码 |
+|---|---|
+| 微信赞赏 | ![微信收款码(待替换为 donate/wechat-pay.jpg)](donate/wechat-pay.jpg) |
+| 支付宝 | ![支付宝收款码(待替换为 donate/alipay.jpg)](donate/alipay.jpg) |
+
 > 打赏纯属自愿,与项目功能、更新频率无任何绑定;项目本身按现状开放。
 
 ## License
