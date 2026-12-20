@@ -1,0 +1,31 @@
+# ── 密钥与运行时状态：严禁进入镜像 ──────────────────
+# .env 内含 JWT_SECRET / LLM_ENCRYPTION_KEY / SEED_ADMIN_PASSWORD
+.env
+.env.*
+data/
+*.log
+*.out
+*.pid
+
+# ── 依赖：镜像内由 npm ci 重新安装 ──────────────────
+node_modules/
+
+# ── 本地开发与诊断脚本 ──────────────────────────────
+tools/
+start-local.ps1
+MIGRATION-TO-QODER.md
+
+# ── 临时/调试产物（再次生成也不会进镜像）────────────
+.tmp*/
+.workbuddy/
+*.miora
+*.tgz
+*.bak-*
+prototype/.*.backup-*.html
+
+# ── 版本控制与容器自身文件 ──────────────────────────
+.git/
+.gitignore
+Dockerfile
+.dockerignore
+docker-compose*.yml

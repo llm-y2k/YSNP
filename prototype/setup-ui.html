@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YSNP 首启初始化</title>
+<style>
+:root{
+  --bg:#edf1f7; --card:#fff; --ink:#0d1526; --ink2:#2b3a52; --muted:#59687f;
+  --line:#dfe6ef; --line3:#f5f8fb;
+  --brand:#2456e6; --brand-ink:#1a3fb0; --brand-50:#eef3ff;
+  --brand-grad:linear-gradient(140deg,#3a72ff 0%,#2456e6 48%,#17368f 100%);
+  --ok:#1a9c6b; --err:#d43d3d; --r:.625rem;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem}
+.wrap{width:100%;max-width:34rem}
+.brand{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem}
+.logo{width:2.5rem;height:2.5rem;border-radius:.75rem;background:var(--brand-grad);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.125rem}
+.brand b{font-size:1.125rem;letter-spacing:.02em}
+.brand span{display:block;font-size:.75rem;color:var(--muted);letter-spacing:.14em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;
+  padding:1.75rem;box-shadow:0 .5rem 1.5rem rgba(13,21,38,.06)}
+h1{font-size:1.375rem;margin:0 0 .5rem}
+.lead{color:var(--muted);font-size:.875rem;line-height:1.7;margin:0 0 1.5rem}
+.note{background:var(--brand-50);border:1px solid #dbe6ff;border-radius:var(--r);
+  padding:.75rem .875rem;font-size:.8125rem;color:var(--brand-ink);line-height:1.6;margin-bottom:1.5rem}
+.group{font-size:.75rem;font-weight:700;color:var(--faint,#78879d);letter-spacing:.08em;
+  margin:1.25rem 0 .75rem;padding-top:1.25rem;border-top:1px solid var(--line)}
+.group:first-of-type{margin-top:0;padding-top:0;border-top:0}
+.field{margin-bottom:.875rem}
+label{display:block;font-size:.8125rem;color:var(--ink2);margin-bottom:.375rem}
+.input{width:100%;min-height:2.75rem;padding:.625rem .75rem;font-size:.9375rem;color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:var(--r);outline:none}
+.input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(36,86,230,.12)}
+.row{display:flex;gap:.5rem}
+.hint{font-size:.75rem;color:var(--muted);margin-top:.375rem;line-height:1.5}
+.btn{min-height:2.75rem;padding:.625rem 1rem;font-size:.9375rem;border-radius:var(--r);
+  border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.primary{width:100%;background:var(--brand-grad);border:0;color:#fff;font-weight:600;margin-top:1.25rem}
+.btn.primary:disabled{opacity:.6;cursor:not-allowed}
+.btn.sm{min-height:2.75rem}
+.msg{display:none;margin-top:1rem;padding:.75rem .875rem;border-radius:var(--r);
+  font-size:.8125rem;line-height:1.6}
+.msg.err{display:block;background:#fdeeee;border:1px solid #f6cccc;color:var(--err)}
+.msg.ok{display:block;background:#eaf7f1;border:1px solid #bfe6d3;color:var(--ok)}
+.done{text-align:center;padding:2.5rem 1rem}
+.done h1{margin-bottom:.75rem}
+code{font-family:ui-monospace,Consolas,monospace;background:var(--line3);
+  padding:.125rem .375rem;border-radius:.25rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="logo">阅</div>
+    <div><b>YSNP 阅卷助理</b><span>YOU SHALL NOT PASS</span></div>
+  </div>
+
+  <div class="card" id="panel" hidden>
+    <h1>首启初始化</h1>
+    <p class="lead">数据库尚无任何管理员账号。请创建首个学校与平台管理员，完成后本入口将永久关闭。</p>
+    <div class="note">平台管理员可跨校建学校、建各校管理员；此账号权限最高，请使用强口令并妥善保管。</div>
+
+    <form id="form" autocomplete="off">
+      <div class="group">学校信息</div>
+      <div class="field">
+        <label for="schoolCode">学校代码 *</label>
+        <input class="input" id="schoolCode" placeholder="如 YANGTZE" maxlength="32" autocomplete="organization">
+        <div class="hint">2-32 位大写字母、数字、下划线或短横，以字母或数字开头；登录时作为租户标识，创建后不可修改。</div>
+      </div>
+      <div class="field">
+        <label for="schoolName">学校名称 *</label>
+        <input class="input" id="schoolName" placeholder="如 长江大学" maxlength="128">
+      </div>
+
+      <div class="group">平台管理员账号</div>
+      <div class="field">
+        <label for="employeeNo">工号 *</label>
+        <input class="input" id="employeeNo" placeholder="如 ADMIN001" maxlength="64" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="adminName">姓名 *</label>
+        <input class="input" id="adminName" maxlength="64">
+      </div>
+      <div class="field">
+        <label for="password">密码 *</label>
+        <div class="row">
+          <input class="input" id="password" type="password" placeholder="至少 8 位" autocomplete="new-password">
+          <button class="btn sm" type="button" id="genBtn">随机强口令</button>
+        </div>
+        <div class="hint">口令以 scrypt 散列落库，不保存明文。</div>
+      </div>
+      <div class="field">
+        <label for="password2">确认密码 *</label>
+        <input class="input" id="password2" type="password" autocomplete="new-password">
+      </div>
+
+      <div class="field" id="tokenField" hidden>
+        <label for="setupToken">初始化令牌 *</label>
+        <input class="input" id="setupToken" type="password" autocomplete="off">
+        <div class="hint">部署时设置了 <code>SETUP_TOKEN</code>，需填入同一令牌才能完成初始化。</div>
+      </div>
+
+      <button class="btn primary" type="submit" id="submitBtn">创建学校与平台管理员</button>
+      <div class="msg" id="msg"></div>
+    </form>
+  </div>
+
+  <div class="card done" id="done" hidden>
+    <h1>系统已初始化</h1>
+    <p class="lead">已存在平台管理员，首启引导入口已关闭。正在返回登录页…</p>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const CODE_RE = /^[A-Z0-9][A-Z0-9_-]{1,31}$/;
+
+function show(el){ el.hidden = false; }
+function say(text, kind){
+  const m = $('msg');
+  m.textContent = text;
+  m.className = 'msg ' + kind;
+}
+function clearMsg(){ $('msg').className = 'msg'; $('msg').textContent = ''; }
+
+/* 随机强口令：与后台管理页同一字符集（剔除易混字符），末位固定符号 */
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+function genPwd(len = 16){
+  const bytes = crypto.getRandomValues(new Uint8Array(len));
+  let p = '';
+  for (let i = 0; i < len; i++) p += ALPHABET[bytes[i] % ALPHABET.length];
+  return p.slice(0, len - 1) + '!';
+}
+
+async function boot(){
+  try {
+    const r = await fetch('/api/setup/status');
+    const s = await r.json();
+    if (!s.needsSetup) {
+      show($('done'));
+      setTimeout(() => { location.href = '/'; }, 1500);
+      return;
+    }
+    if (s.tokenRequired) show($('tokenField'));
+    show($('panel'));
+  } catch (e) {
+    show($('panel'));
+    say('无法读取初始化状态：' + e.message, 'err');
+  }
+}
+
+$('genBtn').addEventListener('click', () => {
+  const p = genPwd();
+  $('password').value = p;
+  $('password2').value = p;
+  $('password').type = 'text';
+  clearMsg();
+  say('已生成随机口令，请立即复制保存：' + p, 'ok');
+});
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearMsg();
+
+  const schoolCode = $('schoolCode').value.trim().toUpperCase();
+  const schoolName = $('schoolName').value.trim();
+  const employeeNo = $('employeeNo').value.trim();
+  const adminName = $('adminName').value.trim();
+  const password = $('password').value;
+
+  if (!CODE_RE.test(schoolCode)) return say('学校代码需为 2-32 位大写字母、数字、下划线或短横，且以字母或数字开头', 'err');
+  if (!schoolName) return say('请填写学校名称', 'err');
+  if (!employeeNo) return say('请填写管理员工号', 'err');
+  if (!adminName) return say('请填写管理员姓名', 'err');
+  if (password.length < 8) return say('密码至少 8 位', 'err');
+  if (password === employeeNo || password === schoolCode) return say('密码不得与工号或学校代码相同', 'err');
+  if (password !== $('password2').value) return say('两次输入的密码不一致', 'err');
+
+  const body = { schoolCode, schoolName, employeeNo, adminName, password };
+  if (!$('tokenField').hidden) body.setupToken = $('setupToken').value;
+
+  const btn = $('submitBtn');
+  btn.disabled = true;
+  btn.textContent = '正在创建…';
+  try {
+    const r = await fetch('/api/setup/bootstrap', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const res = await r.json();
+    if (!r.ok) throw new Error(res.error || ('HTTP ' + r.status));
+
+    localStorage.setItem('ysnp_token', res.token);
+    localStorage.setItem('ysnp_teacher', JSON.stringify(res.teacher));
+    say('初始化完成，正在进入工作台…', 'ok');
+    setTimeout(() => { location.href = '/'; }, 600);
+  } catch (err) {
+    say('初始化失败：' + err.message, 'err');
+    btn.disabled = false;
+    btn.textContent = '创建学校与平台管理员';
+  }
+});
+
+boot();
+</script>
+</body>
+</html>

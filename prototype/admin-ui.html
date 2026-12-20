@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YSNP 阅卷助理 · 后台管理</title>
+<style>
+/* ============================================================
+   YSNP 阅卷助理 · 后台管理界面
+   复用教师端设计令牌与组件（card/btn/badge/table/kpi/app-shell）
+   三屏：运营仪表盘 / 教师与账号 / 审计日志
+   权限：仅 admin；对教师业务只读
+   ============================================================ */
+:root{
+  --fs:1;
+  --bg:#edf1f7; --card:#fff; --ink:#0d1526; --ink2:#2b3a52; --muted:#59687f; --faint:#78879d;
+  --line:#dfe6ef; --line2:#ecf1f7; --line3:#f5f8fb;
+  --brand:#2456e6; --brand-ink:#1a3fb0; --brand-50:#eef3ff; --brand-100:#dbe6ff;
+  --brand-grad:linear-gradient(140deg,#3a72ff 0%,#2456e6 48%,#17368f 100%);
+  --ok:#12703a; --ok-50:#e9f9ef; --ok-line:#b3e5c6;
+  --warn:#9a5308; --warn-50:#fff6e8; --warn-line:#f8d6a3;
+  --err:#b8390b; --err-50:#fff1eb; --err-line:#f6c9b4;
+  --t-micro:.75rem; --t-sm:.8125rem; --t-base:.9375rem; --t-md:1rem; --t-lg:1.0625rem;
+  --t-xl:1.25rem; --t-2xl:1.5rem; --t-3xl:2.125rem;
+  --r:.625rem; --r2:.9375rem; --r3:1.25rem;
+  --sh-1:0 1px 2px rgba(13,21,38,.06);
+  --sh-2:0 1px 2px rgba(13,21,38,.05),0 10px 26px -14px rgba(13,21,38,.22);
+  --sh-3:0 2px 6px rgba(13,21,38,.07),0 24px 52px -24px rgba(13,21,38,.30);
+  --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.25rem; --s6:1.5rem; --s8:2rem;
+  --tap:2.5rem; --tap-sm:2.125rem; --tap-input:2.75rem;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+}
+html{font-size:calc(16px * var(--fs));-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:radial-gradient(1200px 620px at 12% -8%,#fff 0%,rgba(255,255,255,0) 62%),
+             radial-gradient(900px 520px at 96% 0%,#e3ebfb 0%,rgba(227,235,251,0) 58%),var(--bg);
+  background-attachment:fixed;color:var(--ink);font-family:var(--sans);
+  font-size:var(--t-base);line-height:1.62;-webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--brand)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:.375rem}
+*::-webkit-scrollbar{width:.625rem;height:.625rem}
+*::-webkit-scrollbar-thumb{background:#c6d0de;border-radius:.5rem;border:.1875rem solid transparent;background-clip:content-box}
+
+.wrap{max-width:96rem;margin:0 auto;padding:var(--s5)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--sh-2)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:var(--s4) var(--s5);border-bottom:1px solid var(--line2);background:linear-gradient(180deg,#fff,#fcfdff);border-radius:var(--r3) var(--r3) 0 0}
+.card-h h3{margin:0;font-size:var(--t-lg);font-weight:650;display:flex;align-items:center;gap:.5rem}
+.card-h h3::before{content:"";width:.25rem;height:1.05em;border-radius:.125rem;background:var(--brand);flex:none}
+.card-h .sub{font-size:var(--t-sm);color:var(--muted);margin-top:.1875rem;padding-left:.75rem}
+.card-b{padding:var(--s5)}
+.row{display:flex;align-items:center;gap:var(--s3)}
+.row.wrap{flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:var(--s3)}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:var(--s4)}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted)} .faint{color:var(--faint)} .small{font-size:var(--t-sm)}
+.num{font-variant-numeric:tabular-nums}
+.hr{height:1px;background:var(--line2);margin:var(--s4) 0}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4375rem;min-height:var(--tap);padding:0 var(--s5);border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(180deg,#fff,#fbfcfe);color:var(--ink2);font-size:var(--t-base);font-weight:500;white-space:nowrap;box-shadow:var(--sh-1);transition:background .15s,border-color .15s,color .15s,transform .08s}
+.btn:hover{background:#f6f9fd;border-color:#c3cede;color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--brand-grad);border-color:var(--brand-ink);color:#fff;font-weight:600}
+.btn.primary:hover{filter:brightness(1.07);color:#fff}
+.btn.danger{background:linear-gradient(180deg,#fff,#fff6f3);border-color:var(--err-line);color:var(--err)}
+.btn.danger:hover{background:var(--err-50);border-color:var(--err);color:var(--err)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--brand);box-shadow:none}
+.btn.ghost:hover{background:var(--brand-50)}
+.btn.sm{min-height:var(--tap-sm);padding:0 var(--s4);font-size:var(--t-sm);border-radius:.5rem}
+.btn[disabled]{opacity:.42;cursor:not-allowed}
+
+.badge{display:inline-flex;align-items:center;gap:.375rem;white-space:nowrap;min-height:1.625rem;padding:.125rem .625rem;border-radius:999px;font-size:var(--t-sm);font-weight:600;background:#eef2f8;color:var(--ink2);box-shadow:inset 0 0 0 1px #dfe6ef}
+.badge.ok{background:var(--ok-50);color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok-line)}
+.badge.warn{background:var(--warn-50);color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn-line)}
+.badge.err{background:var(--err-50);color:var(--err);box-shadow:inset 0 0 0 1px var(--err-line)}
+.badge.brand{background:var(--brand-50);color:var(--brand-ink);box-shadow:inset 0 0 0 1px var(--brand-100)}
+.dot{width:.4375rem;height:.4375rem;border-radius:50%;background:currentColor;flex:none}
+
+.field{display:flex;flex-direction:column;gap:.4375rem;min-width:0}
+.field label{font-size:var(--t-sm);color:var(--muted);font-weight:600}
+.input,select.input,textarea.input{min-height:var(--tap-input);padding:.5rem var(--s4);border:1px solid var(--line);border-radius:var(--r);background:#fff;outline:none;width:100%;font-size:var(--t-base);box-shadow:var(--sh-1);transition:border-color .15s,box-shadow .15s}
+select.input{appearance:none;-webkit-appearance:none;padding-right:2.25rem;cursor:pointer;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' fill='none' stroke='%2359687f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .875rem center}
+.input:hover{border-color:#c3cede}
+.input:focus{border-color:var(--brand);box-shadow:0 0 0 .1875rem var(--brand-50)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4)}
+.grid6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s4)}
+
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:.8125rem var(--s4);border-bottom:1px solid var(--line2);font-size:var(--t-base)}
+th{font-size:var(--t-sm);font-weight:650;color:var(--muted);background:var(--line3);position:sticky;top:0;z-index:1}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:#f7faff}
+td.num,th.num{text-align:right}
+.tw{max-height:34rem;overflow:auto;border-radius:0 0 var(--r3) var(--r3)}
+
+.kpi{padding:var(--s5);display:flex;flex-direction:column;gap:.5rem;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;inset:0 auto 0 0;width:.25rem;background:var(--brand-grad);opacity:.85}
+.kpi .k{font-size:var(--t-sm);color:var(--muted);font-weight:600;padding-left:.375rem}
+.kpi .v{font-size:var(--t-3xl);font-weight:700;letter-spacing:-.03em;line-height:1.12;padding-left:.375rem}
+.kpi .v small{font-size:var(--t-md);font-weight:600;color:var(--muted);margin-left:.1875rem}
+.kpi .d{font-size:var(--t-sm);color:var(--muted);padding-left:.375rem}
+.progress{height:.5rem;border-radius:999px;background:#e7edf5;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--brand-grad);border-radius:999px;transition:width .4s}
+
+/* 应用外壳 */
+.app{display:grid;grid-template-columns:15.5rem minmax(0,1fr);min-height:100dvh;background:var(--bg);border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;box-shadow:var(--sh-3)}
+.side{background:linear-gradient(180deg,#fff,#f8fafd);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:var(--s4) var(--s3)}
+.logo{display:flex;align-items:center;gap:.625rem;padding:.375rem .625rem var(--s4);margin-bottom:.25rem;border-bottom:1px solid var(--line2)}
+.logo .mark{width:2.375rem;height:2.375rem;border-radius:.75rem;background:var(--brand-grad);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.logo b{font-size:var(--t-lg);display:block;line-height:1.25}
+.logo span{display:block;font-size:var(--t-micro);color:var(--faint);letter-spacing:.09em}
+.nav{display:flex;flex-direction:column;gap:.1875rem}
+.nav-grp{font-size:var(--t-micro);color:var(--faint);font-weight:700;letter-spacing:.1em;padding:.875rem .75rem .375rem}
+.nav a{display:flex;align-items:center;gap:.6875rem;padding:.75rem .8125rem;border-radius:var(--r);color:var(--ink2);font-size:var(--t-base);font-weight:500;text-decoration:none;border:1px solid transparent;position:relative;cursor:pointer;transition:background .15s,color .15s}
+.nav a:hover{background:#f2f6fb;color:var(--ink)}
+.nav a.on{background:var(--brand-50);color:var(--brand-ink);font-weight:650;border-color:var(--brand-100)}
+.nav a.on::before{content:"";position:absolute;left:-.3125rem;top:50%;transform:translateY(-50%);width:.25rem;height:1.5rem;border-radius:0 .25rem .25rem 0;background:var(--brand)}
+.nav svg{width:1.25rem;height:1.25rem;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.side .foot{margin-top:auto;padding:.875rem;border-radius:var(--r2);background:linear-gradient(180deg,#f4f8ff,#eef3fd);border:1px solid var(--brand-100);font-size:var(--t-micro);color:var(--muted);line-height:1.6}
+.side .foot b{color:var(--brand-ink);font-size:var(--t-sm);display:block;margin-bottom:.1875rem}
+.main{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+.top{display:flex;align-items:center;gap:var(--s4);padding:.875rem var(--s5);background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);min-height:4.25rem;position:sticky;top:0;z-index:15}
+.top h2{margin:0;font-size:var(--t-xl);font-weight:700;line-height:1.3}
+.crumb{font-size:var(--t-sm);color:var(--faint);margin-top:.125rem}
+.avatar{width:2.375rem;height:2.375rem;border-radius:50%;background:var(--brand-grad);color:#fff;display:grid;place-items:center;font-size:var(--t-base);font-weight:650;flex:none}
+.body{padding:var(--s5);display:flex;flex-direction:column;gap:var(--s5);min-width:0}
+.screen{display:none}
+.screen.on{display:flex;flex-direction:column;gap:var(--s5)}
+
+/* 柱状趋势图 */
+.bars{display:flex;align-items:flex-end;gap:.375rem;height:9rem;padding-top:var(--s4)}
+.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.25rem;min-width:0}
+.bars .b i{width:100%;max-width:2.25rem;background:var(--brand-grad);border-radius:.25rem .25rem 0 0;transition:height .4s;display:block}
+.bars .b span{font-size:var(--t-micro);color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hbar{display:flex;align-items:center;gap:.625rem;padding:.375rem 0}
+.hbar .nm{width:6.5rem;font-size:var(--t-sm);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.hbar .tr{flex:1;height:.625rem;background:#e7edf5;border-radius:999px;overflow:hidden}
+.hbar .tr i{display:block;height:100%;background:var(--brand-grad);border-radius:999px}
+.hbar .vl{width:3rem;text-align:right;font-size:var(--t-sm);color:var(--muted);flex:none}
+
+/* 弹窗 / 抽屉 / 提示 */
+.mask{position:fixed;inset:0;background:rgba(13,21,38,.42);backdrop-filter:blur(2px);z-index:80;display:none;align-items:center;justify-content:center;padding:var(--s5)}
+.mask.on{display:flex}
+.modal{background:#fff;border-radius:var(--r3);box-shadow:var(--sh-3);width:min(30rem,100%);max-height:88dvh;overflow:auto}
+.modal-h{padding:var(--s5);border-bottom:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between}
+.modal-h h3{margin:0;font-size:var(--t-lg);font-weight:650}
+.modal-b{padding:var(--s5);display:flex;flex-direction:column;gap:var(--s4)}
+.modal-f{padding:var(--s4) var(--s5);border-top:1px solid var(--line2);display:flex;justify-content:flex-end;gap:var(--s3)}
+.x{background:none;border:none;font-size:1.5rem;line-height:1;color:var(--faint);padding:0 .25rem}
+.x:hover{color:var(--ink)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(26rem,100%);background:#fff;box-shadow:var(--sh-3);z-index:81;transform:translateX(100%);transition:transform .22s;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer-h{padding:var(--s5);border-bottom:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between}
+.drawer-b{padding:var(--s5);overflow:auto;flex:1;display:flex;flex-direction:column;gap:var(--s4)}
+.drawer-f{padding:var(--s4) var(--s5);border-top:1px solid var(--line2);display:flex;justify-content:flex-end;gap:var(--s3)}
+#toast{position:fixed;left:50%;bottom:2.5rem;transform:translate(-50%,1rem);background:#0d1526;color:#fff;padding:.75rem 1.25rem;border-radius:999px;font-size:var(--t-sm);opacity:0;pointer-events:none;transition:.2s;z-index:99;box-shadow:var(--sh-3)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.pwd-box{font-family:ui-monospace,Consolas,monospace;font-size:var(--t-lg);background:var(--brand-50);border:1px dashed var(--brand-100);border-radius:var(--r);padding:.75rem 1rem;text-align:center;letter-spacing:.06em;word-break:break-all;color:var(--brand-ink)}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);font-size:var(--t-sm)}
+.diff pre{margin:0;background:var(--line3);border:1px solid var(--line2);border-radius:var(--r);padding:.625rem;overflow:auto;max-height:14rem;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+.diff .lbl{font-size:var(--t-micro);color:var(--faint);font-weight:700;margin-bottom:.25rem}
+.expand-row td{background:#fbfcff;padding:var(--s4)}
+.anom{color:var(--err);font-weight:700}
+.empty{padding:var(--s8);text-align:center;color:var(--faint)}
+.gate{min-height:100dvh;display:grid;place-items:center;padding:var(--s5)}
+.gate .box{max-width:26rem;text-align:center;background:#fff;border:1px solid var(--line);border-radius:var(--r3);padding:var(--s8);box-shadow:var(--sh-3)}
+.gate .box h1{font-size:var(--t-2xl);margin:0 0 var(--s3)}
+.spin{width:1.5rem;height:1.5rem;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:sp .7s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+@media (max-width:1100px){
+  .app{grid-template-columns:4.5rem minmax(0,1fr)}
+  .logo b,.logo span,.nav a span,.nav-grp,.side .foot{display:none}
+  .logo{justify-content:center;padding:var(--s3) 0}
+  .nav a{justify-content:center;padding:.75rem 0}
+  .grid6{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .app{grid-template-columns:1fr}
+  .side{flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line);padding:var(--s2)}
+  .logo{display:none}
+  .nav{flex-direction:row}
+  .nav a.on::before{display:none}
+  .grid6,.grid4,.grid3,.grid2{grid-template-columns:1fr}
+  .diff{grid-template-columns:1fr}
+  .wrap{padding:var(--s3)}
+}
+</style>
+</head>
+<body>
+
+<!-- 权限门禁：非 admin / 未登录时显示 -->
+<div class="gate" id="gate" style="display:none">
+  <div class="box">
+    <div class="logo" style="justify-content:center;border:none;margin-bottom:var(--s4)"><div class="mark">阅</div></div>
+    <h1 id="gate-title">需要管理员权限</h1>
+    <p class="muted" id="gate-msg">当前账号不是校级管理员，无法访问后台管理。</p>
+    <div class="col" style="margin-top:var(--s5)">
+      <a class="btn primary" href="/" style="text-decoration:none">返回教师端</a>
+      <button class="btn ghost" onclick="doLogout()">退出登录</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="app-wrap" style="display:none">
+<div class="app">
+  <aside class="side">
+    <div class="logo"><div class="mark">阅</div><div><b>YSNP阅卷助理</b><span>you shall not pass</span></div></div>
+    <nav class="nav">
+      <div class="nav-grp">运营</div>
+      <a data-scr="dash" class="on"><svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg><span>运营仪表盘</span></a>
+      <div class="nav-grp" id="nav-grp-school" style="display:none">组织</div>
+      <a data-scr="schools" id="nav-schools" style="display:none"><svg viewBox="0 0 16 16"><path d="M8 1.5L14 4.5 8 7.5 2 4.5z"/><path d="M3.5 6v4.2c0 1.2 2 2.3 4.5 2.3s4.5-1.1 4.5-2.3V6M14 4.5v5"/></svg><span>学校管理</span></a>
+      <div class="nav-grp">人员</div>
+      <a data-scr="teachers"><svg viewBox="0 0 16 16"><circle cx="6" cy="5" r="2.6"/><path d="M1.5 13.5c0-2.5 2-4.2 4.5-4.2s4.5 1.7 4.5 4.2"/><path d="M11 3.2a2.4 2.4 0 010 4.6M12.2 13.5c0-1.6-.6-2.9-1.6-3.7"/></svg><span>教师与账号</span></a>
+      <div class="nav-grp">合规</div>
+      <a data-scr="audit"><svg viewBox="0 0 16 16"><path d="M3 1.5h7l3 3v10H3z"/><path d="M10 1.5v3h3M5.5 8h5M5.5 10.5h5"/></svg><span>审计日志</span></a>
+      <div class="nav-grp">账号</div>
+      <a onclick="location.href='/'"><svg viewBox="0 0 16 16"><path d="M6 2.5H3v11h3M10 5l3 3-3 3M13 8H6.5"/></svg><span>返回教师端</span></a>
+      <a onclick="doLogout()"><svg viewBox="0 0 16 16"><path d="M10 2.5H13v11H10M6 5L3 8l3 3M3 8h6.5"/></svg><span>退出登录</span></a>
+    </nav>
+    <div class="foot"><b>只读监督模式</b>管理员可查看全校运营与审计，但不能修改教师评分或发布成绩。</div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="grow"><h2 id="top-title">运营仪表盘</h2><div class="crumb" id="top-crumb">YSNP / 后台管理 / 运营仪表盘</div></div>
+      <span class="badge brand" id="school-badge"><i class="dot"></i>DEMO</span>
+      <div class="avatar" id="avatar" title="管理员">管</div>
+    </header>
+    <div class="body">
+
+      <!-- A1 仪表盘 -->
+      <section class="screen on" id="scr-dash">
+        <div class="grid6" id="kpi-row"></div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-h"><div><h3>答题卡采集趋势</h3><div class="sub">近 14 天</div></div></div>
+            <div class="card-b"><div class="bars" id="trend-bars"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><div><h3>教师工作量 Top 10</h3><div class="sub">按归属答题卡数</div></div></div>
+            <div class="card-b col" id="top-teachers"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div><h3>快捷入口</h3></div></div>
+          <div class="card-b grid3">
+            <button class="btn" onclick="go('teachers')"><b>教师与账号</b><span class="small faint">建号 / 禁用 / 重置密码</span></button>
+            <button class="btn" onclick="go('audit')"><b>审计日志</b><span class="small faint">全量操作留痕</span></button>
+            <button class="btn" onclick="loadDash()"><b>刷新数据</b><span class="small faint">重新拉取聚合</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- A9 学校管理（平台管理员） -->
+      <section class="screen" id="scr-schools">
+        <div class="card">
+          <div class="card-h">
+            <div><h3>学校管理</h3><div class="sub">平台级：新建学校、改名 / 停用、为该校创建管理员账号</div></div>
+            <button class="btn primary sm" onclick="openSchoolCreate()">+ 新建学校</button>
+          </div>
+          <div class="card-b">
+            <div class="row wrap" style="margin-bottom:var(--s4)">
+              <input class="input" id="s-keyword" placeholder="搜索代码 / 名称" style="max-width:16rem" onkeydown="if(event.key==='Enter')loadSchools()">
+              <select class="input" id="s-status" style="max-width:10rem" onchange="loadSchools()">
+                <option value="">全部状态</option><option value="active">启用</option><option value="disabled">停用</option>
+              </select>
+              <button class="btn sm" onclick="loadSchools()">查询</button>
+              <span class="grow"></span>
+              <span class="small muted" id="s-count"></span>
+            </div>
+            <div class="tw"><table>
+              <thead><tr><th>代码</th><th>名称</th><th>状态</th><th class="num">教师</th><th class="num">管理员</th><th class="num">考试</th><th class="num">模板</th><th>创建时间</th><th class="num">操作</th></tr></thead>
+              <tbody id="s-body"></tbody>
+            </table></div>
+            <p class="small faint" style="margin:var(--s4) 0 0">停用后该校全体师生无法登录，数据保留；恢复启用即生效。学校不支持删除。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- A2 教师与账号 -->
+      <section class="screen" id="scr-teachers">
+        <div class="card">
+          <div class="card-h">
+            <div><h3>教师与账号</h3><div class="sub">管理本校教师账号，所有写操作均留审计</div></div>
+            <button class="btn primary sm" onclick="openCreate()">+ 新建教师</button>
+          </div>
+          <div class="card-b">
+            <div class="row wrap" style="margin-bottom:var(--s4)">
+              <select class="input" id="t-school" style="max-width:13rem;display:none" onchange="loadTeachers()" title="选择学校"></select>
+              <input class="input" id="t-keyword" placeholder="搜索工号 / 姓名" style="max-width:16rem" onkeydown="if(event.key==='Enter')loadTeachers()">
+              <select class="input" id="t-role" style="max-width:10rem" onchange="loadTeachers()">
+                <option value="">全部角色</option><option value="admin">管理员</option><option value="teacher">教师</option>
+              </select>
+              <select class="input" id="t-status" style="max-width:10rem" onchange="loadTeachers()">
+                <option value="">全部状态</option><option value="active">启用</option><option value="disabled">禁用</option>
+              </select>
+              <button class="btn sm" onclick="loadTeachers()">查询</button>
+              <span class="grow"></span>
+              <span class="small muted" id="t-count"></span>
+            </div>
+            <div class="tw"><table>
+              <thead><tr><th>工号</th><th>姓名</th><th>角色</th><th>状态</th><th>最近登录</th><th class="num">考试数</th><th class="num">操作</th></tr></thead>
+              <tbody id="t-body"></tbody>
+            </table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- A8 审计日志 -->
+      <section class="screen" id="scr-audit">
+        <div class="card">
+          <div class="card-h">
+            <div><h3>审计日志</h3><div class="sub">全校操作留痕，红点为异常时段改分</div></div>
+            <button class="btn sm" onclick="exportAudit()">导出 CSV</button>
+          </div>
+          <div class="card-b">
+            <div class="row wrap" style="margin-bottom:var(--s4)">
+              <select class="input" id="a-entity" style="max-width:11rem" onchange="loadAudit()">
+                <option value="">全部实体</option>
+                <option value="teacher">teacher</option><option value="sheet">sheet</option>
+                <option value="exam">exam</option><option value="attempt">attempt</option>
+                <option value="scan_session">scan_session</option>
+              </select>
+              <select class="input" id="a-actor" style="max-width:12rem" onchange="loadAudit()"><option value="">全部操作人</option></select>
+              <input class="input" type="date" id="a-from" style="max-width:11rem" onchange="loadAudit()">
+              <input class="input" type="date" id="a-to" style="max-width:11rem" onchange="loadAudit()">
+              <button class="btn sm" onclick="loadAudit()">查询</button>
+              <button class="btn sm ghost" onclick="resetAuditFilter()">重置</button>
+            </div>
+            <div class="tw"><table>
+              <thead><tr><th style="width:2rem"></th><th>时间</th><th>操作人</th><th>动作</th><th>实体</th><th class="num">实体ID</th><th>摘要</th></tr></thead>
+              <tbody id="a-body"></tbody>
+            </table></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- 通用弹窗 -->
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<!-- 新建/编辑抽屉 -->
+<div class="mask" id="drawer-mask" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer"></aside>
+<div id="toast"></div>
+
+<script>
+const API = {
+  get token(){ return localStorage.getItem('ysnp_token') || ''; },
+  async req(method, path, body){
+    const opts = { method, headers: { 'Content-Type':'application/json' } };
+    if (this.token) opts.headers['Authorization'] = 'Bearer ' + this.token;
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(path, opts);
+    if (res.status === 401) { showGate('登录已过期', '请返回教师端重新登录后再进入后台管理。'); throw new Error('401'); }
+    const ct = res.headers.get('content-type') || '';
+    const data = ct.includes('application/json') ? await res.json() : await res.text();
+    if (!res.ok) throw new Error((data && data.error) || res.statusText);
+    return data;
+  },
+  get:(p)=>API.req('GET',p), post:(p,d)=>API.req('POST',p,d), patch:(p,d)=>API.req('PATCH',p,d)
+};
+
+let ME = null;
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),2000); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function showGate(title,msg){ document.getElementById('gate-title').textContent=title; document.getElementById('gate-msg').textContent=msg; document.getElementById('gate').style.display='grid'; document.getElementById('app-wrap').style.display='none'; }
+function doLogout(){ localStorage.removeItem('ysnp_token'); localStorage.removeItem('ysnp_teacher'); location.href='/'; }
+
+const SCREENS = { dash:'运营仪表盘', schools:'学校管理', teachers:'教师与账号', audit:'审计日志' };
+function go(scr){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById('scr-'+scr).classList.add('on');
+  document.querySelectorAll('.nav a[data-scr]').forEach(a=>a.classList.toggle('on', a.dataset.scr===scr));
+  document.getElementById('top-title').textContent = SCREENS[scr];
+  document.getElementById('top-crumb').textContent = 'YSNP / 后台管理 / ' + SCREENS[scr];
+  if (scr==='dash') loadDash();
+  if (scr==='schools') loadSchools();
+  if (scr==='teachers') loadTeachers();
+  if (scr==='audit') loadAudit();
+}
+document.querySelectorAll('.nav a[data-scr]').forEach(a=>a.addEventListener('click',()=>go(a.dataset.scr)));
+
+/* ---------- 启动鉴权 ---------- */
+(async function boot(){
+  if (!API.token) { showGate('未登录','请先在教师端登录后再访问后台管理。'); return; }
+  try {
+    const me = await API.get('/api/auth/me');
+    ME = me.teacher;
+    if (ME.role !== 'admin') { showGate('需要管理员权限', `当前账号 ${ME.name}（${ME.employeeNo}）不是校级管理员。`); return; }
+    document.getElementById('gate').style.display='none';
+    document.getElementById('app-wrap').style.display='block';
+    document.getElementById('avatar').textContent = (ME.name||'管').slice(0,1);
+    document.getElementById('avatar').title = ME.name;
+    document.getElementById('school-badge').innerHTML = '<i class="dot"></i>' + esc(ME.schoolCode||'DEMO');
+    if (ME.platformAdmin) {
+      document.getElementById('nav-grp-school').style.display='';
+      document.getElementById('nav-schools').style.display='';
+      document.getElementById('t-school').style.display='';
+      loadSchools();
+    }
+    go('dash');
+    loadActorOptions();
+  } catch(e){ /* showGate 已处理 401；其余错误静默 */ console.error(e); }
+})();
+
+/* ---------- A1 仪表盘 ---------- */
+function kpi(k,v,unit,d,cls){
+  return `<div class="card kpi"><div class="k">${k}</div><div class="v num">${v}${unit?`<small>${unit}</small>`:''}</div>${d?`<div class="d">${d}</div>`:''}</div>`;
+}
+async function loadDash(){
+  const row = document.getElementById('kpi-row');
+  row.innerHTML = `<div class="empty"><span class="spin"></span> 加载运营数据…</div>`;
+  try {
+    const { overview:o } = await API.get('/api/admin/overview');
+    row.innerHTML = [
+      kpi('教师总数', o.teachers.total, '人', `启用 ${o.teachers.active} · 管理员 ${o.teachers.admins} · 7日活跃 ${o.teachers.active7d}`),
+      kpi('考试总数', o.exams.total, '场', `草稿 ${o.exams.draft} · 进行中 ${o.exams.active} · 已发布 ${o.exams.published}`),
+      kpi('答题卡', o.sheets.total, '份', `近 7 天新增 ${o.sheets.weekNew}`),
+      kpi('AI 识别(30天)', o.ai.calls30d, '次', `低置信 ${o.ai.lowConf30d} · 低置信率 ${o.ai.failRate30d}%`),
+      kpi('任务队列', o.jobs.queued+o.jobs.running, '个', `queued ${o.jobs.queued} · running ${o.jobs.running} · failed ${o.jobs.failed}`),
+      kpi('审计告警(7天)', o.auditWarn7d, '条', o.auditWarn7d>0?'<span class="badge err">需关注</span>':'<span class="badge ok">正常</span>'),
+    ].join('');
+    // 趋势
+    const tb = document.getElementById('trend-bars');
+    if (!o.trend.length) { tb.innerHTML = '<div class="empty">近 14 天暂无采集</div>'; }
+    else {
+      const max = Math.max(...o.trend.map(t=>t.count),1);
+      tb.innerHTML = o.trend.map(t=>`<div class="b" title="${t.day}: ${t.count} 份"><i style="height:${Math.round(t.count/max*100)}%"></i><span>${t.day.slice(5)}</span></div>`).join('');
+    }
+    // Top 教师
+    const tt = document.getElementById('top-teachers');
+    const tmax = Math.max(...o.topTeachers.map(t=>t.sheets),1);
+    tt.innerHTML = o.topTeachers.length ? o.topTeachers.map(t=>`<div class="hbar"><span class="nm">${esc(t.name)}</span><span class="tr"><i style="width:${Math.round(t.sheets/tmax*100)}%"></i></span><span class="vl num">${t.sheets}</span></div>`).join('') : '<div class="empty">暂无数据</div>';
+  } catch(e){ row.innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`; }
+}
+
+/* ---------- A9 学校管理（平台管理员） ---------- */
+let SCHOOLS = [];
+const schoolById = id => SCHOOLS.find(s => Number(s.id) === Number(id)) || null;
+// 当前操作的学校：平台管理员跟随筛选下拉，校级管理员恒为本校
+function currentSchoolId(){
+  const sel = document.getElementById('t-school');
+  return (ME && ME.platformAdmin && sel && sel.style.display!=='none') ? sel.value : String(ME ? ME.schoolId : '');
+}
+
+async function fetchSchools(){
+  const r = await API.get('/api/admin/schools');
+  SCHOOLS = r.items || [];
+  fillSchoolFilter();
+  return SCHOOLS;
+}
+function fillSchoolFilter(){
+  const sel = document.getElementById('t-school');
+  if (!sel || !SCHOOLS.length) return;
+  const cur = sel.value || (ME ? String(ME.schoolId) : '');
+  sel.innerHTML = SCHOOLS.map(s=>`<option value="${s.id}">${esc(s.name)}（${esc(s.code)}）</option>`).join('');
+  sel.value = SCHOOLS.some(s=>String(s.id)===String(cur)) ? String(cur) : String(ME.schoolId);
+}
+async function loadSchools(){
+  const body = document.getElementById('s-body');
+  body.innerHTML = `<tr><td colspan="9" class="empty"><span class="spin"></span> 加载中…</td></tr>`;
+  try{
+    await fetchSchools();
+    const kw = document.getElementById('s-keyword').value.trim().toLowerCase();
+    const st = document.getElementById('s-status').value;
+    const list = SCHOOLS.filter(s => (!kw || s.code.toLowerCase().includes(kw) || (s.name||'').toLowerCase().includes(kw)) && (!st || s.status===st));
+    document.getElementById('s-count').textContent = `共 ${list.length} 所学校`;
+    if (!list.length){ body.innerHTML = `<tr><td colspan="9" class="empty">没有匹配的学校</td></tr>`; return; }
+    body.innerHTML = list.map(s=>{
+      const mine = ME && Number(s.id)===Number(ME.schoolId);
+      return `<tr>
+        <td class="num"><b>${esc(s.code)}</b>${mine?' <span class="badge brand">本校</span>':''}</td>
+        <td><b>${esc(s.name)}</b></td>
+        <td>${s.status==='active'?'<span class="badge ok"><i class="dot"></i>启用</span>':'<span class="badge err"><i class="dot"></i>停用</span>'}</td>
+        <td class="num">${s.teacherCount}</td>
+        <td class="num">${s.adminCount}</td>
+        <td class="num">${s.examCount}</td>
+        <td class="num">${s.templateCount}</td>
+        <td class="small muted">${esc(s.createdAt||'')}</td>
+        <td class="num"><div class="row" style="justify-content:flex-end;gap:.375rem">
+          <button class="btn sm" onclick="openSchoolEdit(${s.id})">编辑</button>
+          <button class="btn sm" onclick="openSchoolAdmin(${s.id})">建管理员</button>
+          <button class="btn sm" onclick="gotoSchoolTeachers(${s.id})">教师</button>
+          <button class="btn sm ${s.status==='active'?'danger':''}" onclick="askSchoolToggle(${s.id})">${s.status==='active'?'停用':'启用'}</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }catch(e){ body.innerHTML = `<tr><td colspan="9" class="empty">加载失败：${esc(e.message)}</td></tr>`; }
+}
+
+function openSchoolCreate(){
+  const d=document.getElementById('drawer');
+  d.innerHTML=`
+    <div class="drawer-h"><h3>新建学校</h3><button class="x" onclick="closeDrawer()">×</button></div>
+    <div class="drawer-b">
+      <div class="field"><label>学校代码 *</label><input class="input" id="sch-code" placeholder="如 YANGTZE">
+        <div class="small faint">师生登录时填写的学校代码（2-32 位大写字母 / 数字 / 下划线 / 短横），创建后不可修改。</div></div>
+      <div class="field"><label>学校名称 *</label><input class="input" id="sch-name" placeholder="如 长江大学"></div>
+    </div>
+    <div class="drawer-f"><button class="btn" onclick="closeDrawer()">取消</button><button class="btn primary" onclick="submitSchoolCreate()">创建</button></div>`;
+  d.classList.add('on'); document.getElementById('drawer-mask').classList.add('on');
+}
+async function submitSchoolCreate(){
+  const code=document.getElementById('sch-code').value.trim().toUpperCase();
+  const name=document.getElementById('sch-name').value.trim();
+  if(!code||!name){ toast('学校代码与名称必填'); return; }
+  try{
+    const r=await API.post('/api/admin/schools',{code,name});
+    closeDrawer(); await loadSchools(); toast('学校已创建');
+    openSchoolAdmin(r.id); // 顺势为该校创建首个管理员
+  }catch(e){ toast('创建失败：'+e.message); }
+}
+function openSchoolEdit(id){
+  const s=schoolById(id); if(!s) return;
+  const mine = ME && Number(s.id)===Number(ME.schoolId);
+  const d=document.getElementById('drawer');
+  d.innerHTML=`
+    <div class="drawer-h"><h3>编辑学校 · ${esc(s.name)}</h3><button class="x" onclick="closeDrawer()">×</button></div>
+    <div class="drawer-b">
+      <div class="field"><label>学校代码</label><input class="input" value="${esc(s.code)}" disabled>
+        <div class="small faint">代码是登录用的租户标识，创建后不可修改。</div></div>
+      <div class="field"><label>学校名称 *</label><input class="input" id="sae-name" value="${esc(s.name)}"></div>
+      <div class="field"><label>状态</label><select class="input" id="sae-status" ${mine?'disabled':''}>
+        <option value="active" ${s.status==='active'?'selected':''}>启用</option>
+        <option value="disabled" ${s.status==='disabled'?'selected':''}>停用</option></select>
+        ${mine?'<div class="small faint">不能停用自己所属的学校</div>':''}</div>
+    </div>
+    <div class="drawer-f"><button class="btn" onclick="closeDrawer()">取消</button><button class="btn primary" onclick="submitSchoolEdit(${s.id},${mine})">保存</button></div>`;
+  d.classList.add('on'); document.getElementById('drawer-mask').classList.add('on');
+}
+async function submitSchoolEdit(id,mine){
+  const body={ name:document.getElementById('sae-name').value.trim() };
+  if(!mine) body.status=document.getElementById('sae-status').value;
+  try{ await API.patch('/api/admin/schools/'+id, body); closeDrawer(); loadSchools(); toast('已保存'); }
+  catch(e){ toast('保存失败：'+e.message); }
+}
+function askSchoolToggle(id){
+  const s=schoolById(id); if(!s) return;
+  const to=s.status==='active'?'disabled':'active';
+  const act=to==='disabled'?'停用':'启用';
+  confirmModal(act+'学校', `确认${act} <b>${esc(s.name)}</b>（${esc(s.code)}）？${to==='disabled'?'停用后该校全体师生将无法登录，数据保留。':''}`, async()=>{
+    await API.patch('/api/admin/schools/'+id,{status:to}); loadSchools(); toast(act+'成功');
+  }, act, to==='disabled');
+}
+function openSchoolAdmin(id){
+  const s=schoolById(id); if(!s) return;
+  const d=document.getElementById('drawer');
+  d.innerHTML=`
+    <div class="drawer-h"><h3>新建管理员 · ${esc(s.name)}</h3><button class="x" onclick="closeDrawer()">×</button></div>
+    <div class="drawer-b">
+      <div class="field"><label>学校代码</label><input class="input" value="${esc(s.code)}" disabled>
+        <div class="small faint">该账号登录时需填写此学校代码。</div></div>
+      <div class="field"><label>工号 *</label><input class="input" id="sa-no" placeholder="如 ADMIN001"></div>
+      <div class="field"><label>姓名 *</label><input class="input" id="sa-name" placeholder="如 李管理员"></div>
+      <div class="field"><label>初始密码</label>
+        <div class="row"><input class="input" id="sa-pwd" placeholder="留空则随机生成"><button class="btn sm" type="button" onclick="document.getElementById('sa-pwd').value=genPwd()">随机</button></div>
+        <div class="small faint">随机密码仅创建后显示一次，请安全告知本人。</div></div>
+    </div>
+    <div class="drawer-f"><button class="btn" onclick="closeDrawer()">取消</button><button class="btn primary" onclick="submitSchoolAdmin(${s.id})">创建</button></div>`;
+  d.classList.add('on'); document.getElementById('drawer-mask').classList.add('on');
+}
+async function submitSchoolAdmin(id){
+  const employee_no=document.getElementById('sa-no').value.trim();
+  const name=document.getElementById('sa-name').value.trim();
+  const password=document.getElementById('sa-pwd').value.trim();
+  if(!employee_no||!name){ toast('工号与姓名必填'); return; }
+  try{
+    const body={employee_no,name}; if(password) body.password=password;
+    const r=await API.post('/api/admin/schools/'+id+'/admins',body);
+    closeDrawer(); loadSchools();
+    if(r.generated) showPwdModal('管理员已创建 · 随机初始密码', r.password, `${name}（学校代码 ${r.schoolCode} · 工号 ${employee_no}）`);
+    else toast('管理员已创建');
+  }catch(e){ toast('创建失败：'+e.message); }
+}
+function gotoSchoolTeachers(id){
+  const sel=document.getElementById('t-school');
+  if(sel) sel.value=String(id);
+  go('teachers');
+}
+
+/* ---------- A2 教师与账号 ---------- */
+const roleBadge = r => r==='admin' ? '<span class="badge brand">管理员</span>' : '<span class="badge">教师</span>';
+const statusBadge = s => s==='active' ? '<span class="badge ok"><i class="dot"></i>启用</span>' : '<span class="badge err"><i class="dot"></i>禁用</span>';
+
+async function loadTeachers(){
+  const body = document.getElementById('t-body');
+  body.innerHTML = `<tr><td colspan="7" class="empty"><span class="spin"></span> 加载中…</td></tr>`;
+  const kw = document.getElementById('t-keyword').value.trim();
+  const role = document.getElementById('t-role').value;
+  const status = document.getElementById('t-status').value;
+  const schoolId = currentSchoolId();
+  const qs = new URLSearchParams({ page:1, size:100 });
+  if (schoolId) qs.set('school_id',schoolId);
+  if (kw) qs.set('keyword',kw); if (role) qs.set('role',role); if (status) qs.set('status',status);
+  try {
+    const r = await API.get('/api/admin/teachers?'+qs.toString());
+    const sc = schoolId ? schoolById(schoolId) : null;
+    document.getElementById('t-count').textContent = `${sc?sc.name+' · ':''}共 ${r.total} 人`;
+    if (!r.items.length){ body.innerHTML = `<tr><td colspan="7" class="empty">没有匹配的教师</td></tr>`; return; }
+    body.innerHTML = r.items.map(t=>{
+      const isSelf = ME && t.id === ME.id;
+      return `<tr>
+        <td class="num">${esc(t.employeeNo)}</td>
+        <td><b>${esc(t.name)}</b>${isSelf?' <span class="badge brand">我</span>':''}</td>
+        <td>${roleBadge(t.role)}</td>
+        <td>${statusBadge(t.status)}</td>
+        <td class="small muted">${t.lastLoginAt?esc(t.lastLoginAt):'<span class="faint">从未登录</span>'}</td>
+        <td class="num">${t.examCount}</td>
+        <td class="num"><div class="row" style="justify-content:flex-end;gap:.375rem">
+          <button class="btn sm" onclick='openEdit(${JSON.stringify(t)})'>编辑</button>
+          <button class="btn sm" onclick="askReset(${t.id},'${esc(t.name)}')">重置密码</button>
+          <button class="btn sm ${t.status==='active'?'danger':''}" onclick="askToggle(${t.id},'${esc(t.name)}','${t.status}')">${t.status==='active'?'禁用':'启用'}</button>
+          <button class="btn sm" onclick="askRevoke(${t.id},'${esc(t.name)}')">强制下线</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  } catch(e){ body.innerHTML = `<tr><td colspan="7" class="empty">加载失败：${esc(e.message)}</td></tr>`; }
+}
+
+function openCreate(){
+  const d = document.getElementById('drawer');
+  const cur = currentSchoolId();
+  const schoolField = (ME && ME.platformAdmin && SCHOOLS.length)
+    ? `<div class="field"><label>所属学校 *</label><select class="input" id="c-school">${SCHOOLS.map(s=>`<option value="${s.id}" ${String(s.id)===String(cur)?'selected':''}>${esc(s.name)}（${esc(s.code)}）</option>`).join('')}</select>
+       <div class="small faint">教师归属该校，与同校教师共享考试与答题卡模板。</div></div>`
+    : `<div class="field"><label>所属学校</label><input class="input" value="${esc(ME?ME.schoolName:'')}" disabled>
+       <div class="small faint">教师归属本校，与同校教师共享考试与答题卡模板。</div></div>`;
+  d.innerHTML = `
+    <div class="drawer-h"><h3>新建教师</h3><button class="x" onclick="closeDrawer()">×</button></div>
+    <div class="drawer-b">
+      ${schoolField}
+      <div class="field"><label>工号 *</label><input class="input" id="c-no" placeholder="如 T002"></div>
+      <div class="field"><label>姓名 *</label><input class="input" id="c-name" placeholder="如 张老师"></div>
+      <div class="field"><label>角色</label><select class="input" id="c-role"><option value="teacher">教师</option><option value="admin">管理员</option></select></div>
+      <div class="field"><label>初始密码</label>
+        <div class="row"><input class="input" id="c-pwd" placeholder="留空则随机生成"><button class="btn sm" type="button" onclick="document.getElementById('c-pwd').value=genPwd()">随机</button></div>
+        <div class="small faint">随机密码仅创建后显示一次，请及时告知教师。</div>
+      </div>
+    </div>
+    <div class="drawer-f"><button class="btn" onclick="closeDrawer()">取消</button><button class="btn primary" onclick="submitCreate()">创建</button></div>`;
+  d.classList.add('on'); document.getElementById('drawer-mask').classList.add('on');
+}
+function openEdit(t){
+  const isSelf = ME && t.id===ME.id;
+  const d = document.getElementById('drawer');
+  d.innerHTML = `
+    <div class="drawer-h"><h3>编辑教师 · ${esc(t.name)}</h3><button class="x" onclick="closeDrawer()">×</button></div>
+    <div class="drawer-b">
+      <div class="field"><label>工号</label><input class="input" value="${esc(t.employeeNo)}" disabled></div>
+      <div class="field"><label>姓名</label><input class="input" id="e-name" value="${esc(t.name)}"></div>
+      <div class="field"><label>角色</label><select class="input" id="e-role" ${isSelf?'disabled':''}>
+        <option value="teacher" ${t.role==='teacher'?'selected':''}>教师</option>
+        <option value="admin" ${t.role==='admin'?'selected':''}>管理员</option></select>${isSelf?'<div class="small faint">不能修改自己的角色</div>':''}</div>
+      <div class="field"><label>状态</label><select class="input" id="e-status" ${isSelf?'disabled':''}>
+        <option value="active" ${t.status==='active'?'selected':''}>启用</option>
+        <option value="disabled" ${t.status==='disabled'?'selected':''}>禁用</option></select>${isSelf?'<div class="small faint">不能修改自己的状态</div>':''}</div>
+    </div>
+    <div class="drawer-f"><button class="btn" onclick="closeDrawer()">取消</button><button class="btn primary" onclick="submitEdit(${t.id},${isSelf})">保存</button></div>`;
+  d.classList.add('on'); document.getElementById('drawer-mask').classList.add('on');
+}
+function closeDrawer(){ document.getElementById('drawer').classList.remove('on'); document.getElementById('drawer-mask').classList.remove('on'); }
+function genPwd(){ const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'; let p=''; const c=crypto.getRandomValues(new Uint8Array(15)); for(let i=0;i<15;i++)p+=a[c[i]%a.length]; return p+'!'; }
+
+async function submitCreate(){
+  const employee_no=document.getElementById('c-no').value.trim();
+  const name=document.getElementById('c-name').value.trim();
+  const role=document.getElementById('c-role').value;
+  const password=document.getElementById('c-pwd').value.trim();
+  if(!employee_no||!name){ toast('工号与姓名必填'); return; }
+  try{
+    const body={employee_no,name,role}; if(password) body.password=password;
+    const schoolSel=document.getElementById('c-school'); if(schoolSel) body.school_id=Number(schoolSel.value);
+    const r=await API.post('/api/admin/teachers',body);
+    closeDrawer(); loadTeachers();
+    if(r.generated) showPwdModal('教师已创建 · 随机初始密码', r.password, `${name}（${employee_no}）`);
+    else toast('教师已创建');
+  }catch(e){ toast('创建失败：'+e.message); }
+}
+async function submitEdit(id,isSelf){
+  const body={ name:document.getElementById('e-name').value.trim() };
+  if(!isSelf){ body.role=document.getElementById('e-role').value; body.status=document.getElementById('e-status').value; }
+  try{ await API.patch('/api/admin/teachers/'+id, body); closeDrawer(); loadTeachers(); toast('已保存'); }
+  catch(e){ toast('保存失败：'+e.message); }
+}
+
+/* 通用确认弹窗 */
+function confirmModal(title,msg,onOk,okText='确认',danger=false){
+  const m=document.getElementById('modal');
+  m.innerHTML=`<div class="modal-h"><h3>${esc(title)}</h3><button class="x" onclick="closeModal()">×</button></div>
+    <div class="modal-b"><p class="muted" style="margin:0">${msg}</p></div>
+    <div class="modal-f"><button class="btn" onclick="closeModal()">取消</button><button class="btn ${danger?'danger':'primary'}" id="ok-btn">${esc(okText)}</button></div>`;
+  document.getElementById('mask').classList.add('on');
+  document.getElementById('ok-btn').onclick=async()=>{ closeModal(); try{ await onOk(); }catch(e){ toast('操作失败：'+e.message); } };
+}
+function closeModal(){ document.getElementById('mask').classList.remove('on'); }
+document.getElementById('mask').addEventListener('click',e=>{ if(e.target.id==='mask') closeModal(); });
+
+function showPwdModal(title,pwd,who){
+  const m=document.getElementById('modal');
+  m.innerHTML=`<div class="modal-h"><h3>${esc(title)}</h3><button class="x" onclick="closeModal()">×</button></div>
+    <div class="modal-b">
+      <p class="muted" style="margin:0">${esc(who)} 的新密码如下，<b>只显示一次</b>，请立即复制并安全告知本人：</p>
+      <div class="pwd-box" id="pwd-val">${esc(pwd)}</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal()">关闭</button><button class="btn primary" onclick="copyPwd()">复制密码</button></div>`;
+  document.getElementById('mask').classList.add('on');
+}
+function copyPwd(){ const v=document.getElementById('pwd-val').textContent; navigator.clipboard.writeText(v).then(()=>toast('已复制到剪贴板')).catch(()=>toast('复制失败，请手动选择')); }
+
+function askReset(id,name){
+  confirmModal('重置密码', `将为 <b>${esc(name)}</b> 生成新的随机密码，原密码立即失效。`, async()=>{
+    const r=await API.post(`/api/admin/teachers/${id}/reset-password`,{generate:true});
+    showPwdModal('密码已重置 · 新随机密码', r.password, name);
+    loadTeachers();
+  },'生成新密码');
+}
+function askToggle(id,name,status){
+  const to = status==='active'?'disabled':'active';
+  const act = to==='disabled'?'禁用':'启用';
+  confirmModal(act+'账号', `确认${act} <b>${esc(name)}</b> 的账号？${to==='disabled'?'禁用后该教师将无法登录。':''}`, async()=>{
+    await API.patch('/api/admin/teachers/'+id,{status:to}); loadTeachers(); toast(act+'成功');
+  }, act, to==='disabled');
+}
+function askRevoke(id,name){
+  confirmModal('强制下线', `将吊销 <b>${esc(name)}</b> 的全部刷新令牌，其需重新登录。`, async()=>{
+    const r=await API.post(`/api/admin/teachers/${id}/revoke-sessions`); loadTeachers(); toast(`已吊销 ${r.revoked} 个会话`);
+  },'强制下线',true);
+}
+
+/* ---------- A8 审计日志 ---------- */
+async function loadActorOptions(){
+  try{
+    const r=await API.get('/api/admin/teachers?size=100');
+    const sel=document.getElementById('a-actor');
+    sel.innerHTML='<option value="">全部操作人</option>'+r.items.map(t=>`<option value="${t.id}">${esc(t.name)}（${esc(t.employeeNo)}）</option>`).join('');
+  }catch(e){}
+}
+function isAnomaly(l){
+  if(!/^score\./.test(l.action)) return false;
+  const h=parseInt((l.created_at||'').slice(11,13),10);
+  return !isNaN(h) && (h>=22||h<6);
+}
+function summary(l){
+  const a=l.after?safeJson(l.after):null; const b=l.before?safeJson(l.before):null;
+  if(a&&typeof a==='object'){ const ks=Object.keys(a); if(ks.length) return ks.slice(0,3).map(k=>`${k}=${fmtVal(a[k])}`).join(' · '); }
+  if(b&&typeof b==='object'){ const ks=Object.keys(b); if(ks.length) return '变更前 '+ks.slice(0,3).join('/'); }
+  return '<span class="faint">—</span>';
+}
+function safeJson(s){ try{ return JSON.parse(s); }catch{ return s; } }
+function fmtVal(v){ return v==null?'null':(typeof v==='object'?JSON.stringify(v):String(v)); }
+
+let AUDIT=[];
+async function loadAudit(){
+  const body=document.getElementById('a-body');
+  body.innerHTML=`<tr><td colspan="7" class="empty"><span class="spin"></span> 加载中…</td></tr>`;
+  const qs=new URLSearchParams({limit:200});
+  const entity=document.getElementById('a-entity').value;
+  const actorId=document.getElementById('a-actor').value;
+  const from=document.getElementById('a-from').value;
+  const to=document.getElementById('a-to').value;
+  if(entity)qs.set('entity',entity); if(actorId)qs.set('actorId',actorId);
+  if(from)qs.set('from',from+' 00:00:00'); if(to)qs.set('to',to+' 23:59:59');
+  try{
+    const r=await API.get('/api/admin/audit?'+qs.toString());
+    AUDIT=r.logs;
+    if(!AUDIT.length){ body.innerHTML=`<tr><td colspan="7" class="empty">没有匹配的审计记录</td></tr>`; return; }
+    body.innerHTML=AUDIT.map((l,i)=>{
+      const anom=isAnomaly(l);
+      return `<tr>
+        <td>${anom?'<span class="anom" title="异常时段改分">●</span>':(l.before||l.after?`<button class="btn sm ghost" onclick="toggleDiff(${i})" style="min-height:1.5rem;padding:0 .375rem">展开</button>`:'')}</td>
+        <td class="small num">${esc(l.created_at)}</td>
+        <td>${esc(l.actor_name||'系统')}<div class="small faint">${esc(l.actor_no||'')}</div></td>
+        <td><code class="small">${esc(l.action)}</code></td>
+        <td class="small">${esc(l.entity||'')}</td>
+        <td class="num small">${l.entity_id??''}</td>
+        <td class="small muted">${summary(l)}</td>
+      </tr>
+      <tr class="expand-row" id="diff-${i}" style="display:none"><td colspan="7"></td></tr>`;
+    }).join('');
+  }catch(e){ body.innerHTML=`<tr><td colspan="7" class="empty">加载失败：${esc(e.message)}</td></tr>`; }
+}
+function toggleDiff(i){
+  const row=document.getElementById('diff-'+i);
+  if(row.style.display!=='none'){ row.style.display='none'; return; }
+  const l=AUDIT[i];
+  const pretty=v=>v?JSON.stringify(safeJson(v),null,2):'（无）';
+  row.querySelector('td').innerHTML=`<div class="diff">
+    <div><div class="lbl">变更前 before</div><pre>${esc(pretty(l.before))}</pre></div>
+    <div><div class="lbl">变更后 after</div><pre>${esc(pretty(l.after))}</pre></div>
+  </div>`;
+  row.style.display='';
+}
+function resetAuditFilter(){ ['a-entity','a-actor','a-from','a-to'].forEach(id=>document.getElementById(id).value=''); loadAudit(); }
+async function exportAudit(){
+  const qs=new URLSearchParams({limit:5000});
+  const entity=document.getElementById('a-entity').value, actorId=document.getElementById('a-actor').value;
+  const from=document.getElementById('a-from').value, to=document.getElementById('a-to').value;
+  if(entity)qs.set('entity',entity); if(actorId)qs.set('actorId',actorId);
+  if(from)qs.set('from',from+' 00:00:00'); if(to)qs.set('to',to+' 23:59:59');
+  try{
+    const res=await fetch('/api/admin/audit/export.csv?'+qs.toString(),{headers:{Authorization:'Bearer '+API.token}});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const blob=await res.blob(); const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download='audit.csv'; a.click(); URL.revokeObjectURL(url);
+    toast('CSV 已导出');
+  }catch(e){ toast('导出失败：'+e.message); }
+}
+</script>
+</body>
+</html>

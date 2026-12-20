@@ -1,0 +1,22 @@
+{
+  "name": "ysnp",
+  "version": "1.0.0",
+  "description": "YSNP 阅卷助理（you shall not pass）— 双驱动（SQLite/PostgreSQL）",
+  "main": "server.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "start:pg": "DB_DRIVER=postgresql node server.js",
+    "start:sqlite": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {}
+}
