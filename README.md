@@ -141,6 +141,18 @@ docker run -d --name ysnp -p 3000:3000 \
 - 前端为单文件原型架构,适合内网轻部署,不适合大流量公网场景
 - 涂卡识别依赖扫描质量,倾斜/污损严重的答题卡会落入低置信队列等待人工复核
 
+## 支持作者
+
+本项目完全由 AI 编程助手(Qoder)对话式生成,作者的"开发经费"就是 AI 用量。
+如果你也想体验"不懂编程也能做出可用系统",欢迎通过下面的邀请链接注册 Qoder——
+你和作者都能获得额外 Credits ⚡
+
+👉 **[Qoder 好友邀请专属福利:注册并在 30 天内完成订阅,叠加注册礼 300 Credits](https://qoder.com/activities?referral_code=z96uxEjvjodJJw3OSad3bCyBSVyGyCAz)**
+
+![Qoder 邀请](donate/qoder-invite.png)
+
+> 与项目功能、更新频率无任何绑定;项目本身按现状开放。
+
 ## License
 
 ISC
