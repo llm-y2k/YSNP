@@ -370,6 +370,7 @@ td.num,th.num{text-align:right}
   padding:.25rem .625rem;font-size:var(--t-sm);line-height:1.45;resize:none;box-shadow:none;
 }
 .sheet td.cell select{appearance:none;-webkit-appearance:none;background-image:none;padding-right:.375rem;cursor:pointer}
+.sheet td.cell input::placeholder,.sheet td.cell textarea::placeholder{color:var(--faint);opacity:1}
 .sheet td.cell textarea{overflow:hidden}
 .sheet td.cell textarea:focus{
   position:absolute;z-index:20;top:0;left:0;height:auto;min-height:7rem;min-width:17rem;
@@ -419,7 +420,7 @@ td.num,th.num{text-align:right}
 .imp-preview .ip-row b{font-variant-numeric:tabular-nums}
 .imp-preview .ip-sum{font-weight:650;margin-top:.5rem}
 
-/* ---------- 13. 阅卷复核 ---------- */
+/* ---------- 13. 教师复核 ---------- */
 .rv-strip{display:flex;gap:.5rem;overflow-x:auto;padding:.25rem .25rem .5rem;flex-wrap:wrap;max-height:none}
 .rv-sheet{
   flex:0 0 auto;display:inline-flex;align-items:center;gap:.4375rem;
@@ -540,6 +541,8 @@ td.num,th.num{text-align:right}
 .tgl{display:inline-flex;align-items:center;gap:.4375rem;white-space:nowrap;font-size:var(--t-sm);color:var(--ink2);padding:.4375rem .875rem;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;min-height:2.125rem;font-weight:500}
 .tgl:hover{border-color:#c3cede;background:#f8fafd}
 .tgl input{accent-color:var(--brand);margin:0;width:1rem;height:1rem}
+.sc-toggles .tgl{min-height:1.5rem;padding:.1875rem .5rem;gap:.25rem;font-size:var(--t-micro)}
+.sc-toggles .tgl input{width:.8125rem;height:.8125rem}
 .scorebox{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:var(--s4);border:1px solid var(--line);border-radius:var(--r2);background:#fff;transition:border-color .15s,background .15s}
 .scorebox:hover{border-color:#cdd8e6;background:#fcfdff}
 .scorebox + .scorebox{margin-top:var(--s3)}
@@ -576,82 +579,54 @@ td.num,th.num{text-align:right}
 /* ---------- 15. 扫描页：卡序与采集 ---------- */
 .cp-list{display:flex;flex-direction:column;gap:var(--s3);margin-bottom:var(--s3)}
 .sc-no{width:2.5rem;height:2.5rem;border-radius:.5625rem;display:grid;place-items:center;font-weight:700;font-size:var(--t-sm);background:var(--brand-50);color:var(--brand-ink);flex:none}
-.scan-layout{display:grid;grid-template-columns:25rem minmax(0,1fr);gap:var(--s5);align-items:start}
-.sc-mode-card{transition:border-color .15s,box-shadow .15s,background .15s}
-.sc-mode-card:hover{border-color:var(--brand-100);box-shadow:var(--sh-2)}
-.sc-mode-card.on{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-50),var(--sh-2)}
 .sc-drop{
   border:2px dashed var(--brand-100);background:linear-gradient(180deg,#f7faff,#eef3ff);
-  border-radius:var(--r3);padding:2rem var(--s5);text-align:center;transition:.18s;
+  border-radius:var(--r3);padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;transition:.18s;
 }
-.sc-drop b{font-size:var(--t-lg)}
+.sc-drop b{font-size:var(--t-base)}
 .sc-drop.drag{border-color:var(--brand);background:#e3ecff;transform:scale(1.005)}
 .sc-drop-ic{
-  width:3rem;height:3rem;margin:0 auto var(--s3);border-radius:var(--r2);background:#fff;color:var(--brand);
-  display:grid;place-items:center;font-size:1.375rem;box-shadow:0 6px 18px -8px rgba(36,86,230,.75);
+  width:2.25rem;height:2.25rem;flex:none;border-radius:var(--r2);background:#fff;color:var(--brand);
+  display:grid;place-items:center;font-size:1.125rem;box-shadow:0 6px 18px -8px rgba(36,86,230,.75);
 }
-.sc-queue{max-height:24rem;overflow:auto}
+.sc-drop-tx{flex:1 1 12rem;min-width:0;line-height:1.35}
+.sc-drop-btns{display:flex;gap:8px;flex:none;margin-left:auto}
 .sc-empty{padding:2rem var(--s5);text-align:center;color:var(--muted);font-size:var(--t-base);line-height:1.8}
-.sc-item{display:grid;grid-template-columns:2rem 2.75rem minmax(0,1fr) 6rem 4.75rem 1.5rem;gap:var(--s2);align-items:center;padding:.625rem var(--s4);border-bottom:1px solid var(--line2);font-size:var(--t-sm)}
-.sc-item:last-child{border-bottom:0}
-.sc-item .idx{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--muted);font-size:var(--t-micro)}
-.sc-thumb{width:2.75rem;height:3.25rem;border:1px solid var(--line);border-radius:.25rem;background:var(--paper);position:relative;overflow:hidden}
-.sc-thumb::before,.sc-thumb::after{content:"";position:absolute;left:.375rem;right:.375rem;height:.25rem;background:#d9e1ec;border-radius:.125rem}
-.sc-thumb::before{top:.75rem}.sc-thumb::after{top:1.375rem;right:.875rem}
-.sc-item b{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-base)}
-.sc-item .sm{color:var(--muted);font-size:var(--t-micro)}
-.sc-cardtag{display:inline-block;padding:.1875rem .5rem;border-radius:.4375rem;background:var(--brand-50);color:var(--brand-ink);font-weight:650;font-size:var(--t-micro)}
-.sc-state{font-size:var(--t-micro);padding:.1875rem .5625rem;border-radius:999px;display:inline-block;background:#eef2f8;color:var(--muted);white-space:nowrap;font-weight:600}
-.sc-state.ok{background:var(--ok-50);color:var(--ok)}
-.sc-state.run{background:var(--warn-50);color:var(--warn)}
-.sc-state.wait{background:#eef2f8;color:var(--muted)}
-.sc-state.err{background:var(--err-50);color:var(--err)}
-.sc-prog i.err{background:var(--err)}
 .sc-del{border:0;background:transparent;color:var(--faint);cursor:pointer;font-size:var(--t-lg);line-height:1;min-width:2rem;min-height:2rem;border-radius:.375rem;transition:.15s}
 .sc-del:hover{color:var(--err);background:var(--err-50)}
 .sc-card-row{display:grid;grid-template-columns:2.25rem minmax(0,1fr) minmax(0,1fr) 1.5rem;gap:.5rem;align-items:center;padding:.5625rem .625rem;border:1px solid var(--line);border-radius:var(--r);background:#fff}
 .sc-card-row input,.sc-card-row select{width:100%;min-width:0;min-height:2.5rem;border:1px solid var(--line);border-radius:.5rem;padding:0 .5rem;font-size:var(--t-sm);background:#fff}
 .sc-card-row .sc-no{width:2.25rem;height:2.25rem;font-size:var(--t-micro)}
-.sc-step-actions{margin-top:var(--s5);display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
-.sc-step-actions .btn{flex:none}
-.sc-step-actions .hint{font-size:var(--t-sm);color:var(--muted);margin-left:.375rem}
 
-/* ---------- 16. 扫描页：表格 / 进度 / 切割预览 / 完成弹窗 ---------- */
-.sc-table-wrap{max-height:min(34rem,calc(100dvh - 15rem));overflow:auto}
-.sc-table{width:100%;border-collapse:separate;border-spacing:0}
-.sc-table th{position:sticky;top:0;z-index:1;background:#eef3f9;border-bottom:1px solid var(--line);padding:.75rem .875rem;font-size:var(--t-sm);color:var(--muted);font-weight:650;text-align:left;white-space:nowrap}
-.sc-table td{border-bottom:1px solid var(--line2);padding:.75rem .875rem;font-size:var(--t-sm);vertical-align:middle}
-.sc-table tr:hover td{background:#f7faff}
-.sc-tbl-thumb{width:3rem;height:3.5rem;border-radius:.3125rem;background:var(--paper);position:relative;overflow:hidden;flex:none;border:1px solid var(--line)}
-.sc-tbl-thumb::before,.sc-tbl-thumb::after{content:"";position:absolute;left:.375rem;right:.375rem;height:.25rem;background:#d9e1ec;border-radius:.125rem}
-.sc-tbl-thumb::before{top:.75rem}.sc-tbl-thumb::after{top:1.375rem;right:.875rem}
-.sc-tbl-file{max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:var(--t-base)}
-.sc-prog{width:9rem;height:.5625rem;background:#e7edf5;border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(13,21,38,.07)}
-.sc-prog i{display:block;height:100%;width:0%;background:var(--brand-grad);transition:width .25s}
-.sc-prog i.mid{background:linear-gradient(90deg,#f2b544,#d98a0b)}
-.sc-prog i.done{background:linear-gradient(90deg,#17a35a,#12703a)}
-.sc-prog i.err{background:linear-gradient(90deg,#e05a2a,#b8390b)}
-.sc-prog-label{font-size:var(--t-micro);color:var(--muted);margin-top:.3125rem}
-.sc-prog-label.done{color:var(--ok);font-weight:650}
+/* ---------- 16. 扫描页：队列小方框 / 切割预览 / 完成弹窗 ---------- */
+.sc-grid-wrap{max-height:min(13rem,42dvh);overflow:auto}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.25rem,1fr));gap:.375rem;padding:.625rem var(--s4)}
+.sc-box{position:relative;height:3.25rem;border:1px solid var(--line);border-radius:.4375rem;background:#f8fafd;display:grid;place-items:center;overflow:hidden;transition:.15s}
+.sc-box .sc-box-no{position:absolute;top:.0625rem;left:.1875rem;font-size:.5625rem;line-height:1;color:var(--faint);font-family:ui-monospace,Menlo,Consolas,monospace}
+.sc-box [data-state]{font-size:var(--t-sm);font-weight:700;color:var(--muted)}
+.sc-box.run{border-color:#f0cf94;background:var(--warn-50)}
+.sc-box.run [data-state]{font-size:var(--t-micro);color:var(--warn)}
+.sc-box.ok{border-color:#bfe6cd;background:var(--ok-50)}
+.sc-box.ok [data-state]{color:var(--ok)}
+.sc-box.err{border-color:#f0c0b0;background:var(--err-50)}
+.sc-box.err [data-state]{color:var(--err)}
+.sc-box-bar{position:absolute;left:0;bottom:0;height:.1875rem;width:0;background:var(--warn);transition:width .25s}
+.sc-box.ok .sc-box-bar{width:100%;background:var(--ok)}
+.sc-box.err .sc-box-bar{width:100%;background:var(--err)}
+.sc-box-x{position:absolute;top:0;right:0;width:1.125rem;height:1.125rem;border:0;border-radius:0 0 0 .4375rem;background:rgba(255,255,255,.92);color:var(--faint);font-size:.6875rem;line-height:1;cursor:pointer;display:none}
+.sc-box:hover .sc-box-x{display:block}
+.sc-box-x:hover{color:var(--err)}
 .sc-pred{position:fixed;z-index:60;display:none;width:24rem;background:#fff;border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--sh-3);padding:var(--s4);pointer-events:none}
 .sc-pred-title{font-size:var(--t-base);font-weight:650;color:var(--ink);margin-bottom:var(--s3)}
-.sc-pred-grids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
-.sc-pred-grid{background:var(--paper);border:1px solid #e5dfd2;border-radius:.4375rem;padding:.375rem}
-.sc-pred-grid svg{width:100%;height:auto;display:block}
-.sc-pred-grid span{display:block;font-size:var(--t-micro);color:var(--muted);margin-top:.3125rem;text-align:center}
+.sc-pred-grids{display:block}
+.sc-pred-imgwrap{background:#fff;border:1px solid #e5dfd2;border-radius:.4375rem;padding:.375rem}
+.sc-pred-imgwrap img{display:block;width:100%;border-radius:.25rem}
+.sc-pred-none{padding:1.25rem .75rem;text-align:center;color:var(--muted);font-size:var(--t-sm);background:var(--paper);border:1px dashed var(--line);border-radius:.4375rem}
 .sc-pred-note{font-size:var(--t-micro);color:var(--muted);margin-top:var(--s3);line-height:1.6}
 
 .sc-done-modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(13,21,38,.45);backdrop-filter:blur(3px);padding:var(--s4)}
 .sc-done-modal.on{display:flex}
-.sc-done-card{width:min(30rem,100%);background:#fff;border-radius:var(--r3);box-shadow:0 30px 70px -24px rgba(13,21,38,.6);overflow:hidden;animation:pop .22s ease}
 @keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
-.sc-done-head{background:linear-gradient(135deg,#12703a,#17a35a);color:#fff;padding:var(--s5);font-size:var(--t-lg);font-weight:650}
-.sc-done-head .sub{font-size:var(--t-sm);font-weight:400;opacity:.92;margin-top:.3125rem;line-height:1.6}
-.sc-done-body{padding:var(--s5)}
-.sc-done-kv{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.5rem .75rem;font-size:var(--t-base);margin-bottom:var(--s4)}
-.sc-done-kv span{color:var(--muted)}
-.sc-done-kv b{font-weight:650;color:var(--ink);word-break:break-word}
-.sc-done-body .row{margin-top:var(--s3);flex-wrap:wrap}
 
 /* ---------- 高拍仪本机直连 ---------- */
 button.badge{cursor:pointer;font:inherit;display:inline-flex;align-items:center;gap:.375rem;padding:0 .625rem}
@@ -764,7 +739,6 @@ td[data-label="进度"]{width:9.5rem}
 @container (max-width:1080px){
   .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .split,.split.even{grid-template-columns:minmax(0,1fr)}
-  .scan-layout{grid-template-columns:minmax(0,1fr)}
   .setrow{grid-template-columns:minmax(0,1fr);gap:var(--s4)}
   .grade{grid-template-columns:minmax(0,1fr)}
   .rv-crop{grid-template-columns:minmax(0,1fr)}
@@ -804,10 +778,7 @@ td[data-label="进度"]{width:9.5rem}
   .step-line{min-width:.5rem}
   .rubric .r{grid-template-columns:minmax(0,1fr);gap:.375rem}
   .hbar{grid-template-columns:7.5rem minmax(0,1fr) 3rem;font-size:var(--t-sm)}
-  .sc-item{grid-template-columns:1.75rem 2.5rem minmax(0,1fr) 5rem 1.5rem;gap:.5rem}
-  .sc-item .sc-prog{width:100%}
   .tpl{grid-template-columns:minmax(0,1fr)}
-  .sc-done-kv{grid-template-columns:6rem minmax(0,1fr)}
 }
 
 /* ---------- 25. 手机 ≤680px ---------- */
@@ -855,21 +826,16 @@ td[data-label="进度"]{width:9.5rem}
   .swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bars{height:9rem;gap:var(--s2)}
   .hbar{grid-template-columns:6.5rem minmax(0,1fr) 2.75rem)}
-  .sc-drop{padding:var(--s5) var(--s4)}
-  .sc-item{grid-template-columns:1.5rem 2.25rem minmax(0,1fr) 1.5rem;gap:.4375rem;padding:.625rem var(--s3)}
-  .sc-item .sm,.sc-item .sc-prog,.sc-item .sc-state{grid-column:1/-1}
-  .sc-item .sc-prog{width:100%}
-  .sc-table-wrap{max-height:none;overflow:visible}
+  .sc-drop{padding:10px 12px}
+  .sc-drop-btns{margin-left:0;width:100%}
+  .sc-grid-wrap{max-height:none}
   .sheet-wrap{max-height:none}
   .rv-choice-wrap{max-height:20rem}
   .rv-stu-head{padding:var(--s4)}
   .rv-crop{padding:var(--s3);gap:var(--s4)}
   .rv-crop-img{max-height:min(46vh,22rem)}
   .sc-done-modal{padding:var(--s3);align-items:flex-end}
-  .sc-done-card{width:100%;border-radius:var(--r3) var(--r3) 0 0}
   .toast{bottom:calc(5rem + env(safe-area-inset-bottom,0px));font-size:var(--t-sm);padding:.75rem var(--s4)}
-  .sc-step-actions{gap:var(--s2)}
-  .sc-step-actions .btn{flex:1 1 auto}
   /* 表格转卡片列表 */
   .tw table thead{display:none}
   .tw table,.tw tbody,.tw tr,.tw td{display:block;width:100%}
@@ -956,26 +922,26 @@ td[data-label="进度"]{width:9.5rem}
 
   <div class="split">
     <div class="card">
-      <div class="card-h"><div><h3>进行中的阅卷工作</h3><div class="sub">点击进入复核工作台</div></div><button class="btn primary sm" data-go="wizard">+ 新建阅卷工作</button></div>
+      <div class="card-h"><div><h3>进行中的考试场次</h3><div class="sub">点击进入复核工作台</div></div><button class="btn primary sm" data-go="wizard">+ 新建考试场次</button></div>
       <div class="tw"><table>
-        <thead><tr><th>阅卷工作</th><th>班级</th><th class="num">份数</th><th>进度</th><th>状态</th><th></th></tr></thead>
+        <thead><tr><th>考试场次</th><th>班级</th><th class="num">份数</th><th>进度</th><th>状态</th><th></th></tr></thead>
         <tbody>
           <tr>
-            <td data-label="阅卷工作"><b>高三英语期中考试</b><div class="small muted">4 大题 · 满分 100 · 作文 40 分</div></td>
+            <td data-label="考试场次"><b>高三英语期中考试</b><div class="small muted">4 大题 · 满分 100 · 作文 40 分</div></td>
             <td data-label="班级">高三(2)班</td><td class="num" data-label="份数">50</td>
             <td data-label="进度"><div class="progress"><i style="width:62%"></i></div><div class="small muted num">31 / 50</div></td>
             <td data-label="状态"><span class="badge warn">待复核 14</span></td>
             <td class="num" data-label="操作"><button class="btn sm" data-go="grade">去复核</button></td>
           </tr>
           <tr>
-            <td data-label="阅卷工作"><b>高二数学单元测验</b><div class="small muted">3 大题 · 满分 100 · 全客观题</div></td>
+            <td data-label="考试场次"><b>高二数学单元测验</b><div class="small muted">3 大题 · 满分 100 · 全客观题</div></td>
             <td data-label="班级">高二(5)班</td><td class="num" data-label="份数">46</td>
             <td data-label="进度"><div class="progress ok"><i style="width:100%"></i></div><div class="small muted num">46 / 46</div></td>
             <td data-label="状态"><span class="badge ok">已完成</span></td>
             <td class="num" data-label="操作"><button class="btn sm" data-go="score">查看成绩</button></td>
           </tr>
           <tr>
-            <td data-label="阅卷工作"><b>高一语文作文专项</b><div class="small muted">1 大题 · 满分 60 · 多模态判分</div></td>
+            <td data-label="考试场次"><b>高一语文作文专项</b><div class="small muted">1 大题 · 满分 60 · 多模态判分</div></td>
             <td data-label="班级">高一(1)班</td><td class="num" data-label="份数">38</td>
             <td data-label="进度"><div class="progress warn"><i style="width:18%"></i></div><div class="small muted num">7 / 38</div></td>
             <td data-label="状态"><span class="badge">采集中</span></td>
@@ -989,7 +955,7 @@ td[data-label="进度"]{width:9.5rem}
       <div class="card">
         <div class="card-h"><h3>快捷操作</h3></div>
         <div class="card-b grid2" style="gap:10px">
-          <button class="btn qa" data-go="wizard"><b>新建阅卷工作</b><span class="small faint">三步向导</span></button>
+          <button class="btn qa" data-go="wizard"><b>新建考试场次</b><span class="small faint">三步向导</span></button>
           <button class="btn qa" data-go="tpl"><b>答题卡模板库</b><span class="small faint">圈选复用</span></button>
           <button class="btn qa" data-go="scan"><b>扫描答题卡</b><span class="small faint">上传 / 高拍仪</span></button>
           <button class="btn qa" data-go="setting"><b>判分模型设置</b><span class="small faint">全局生效</span></button>
@@ -1011,7 +977,7 @@ td[data-label="进度"]{width:9.5rem}
 </section>
 
 <!-- ============ 3 新建向导 ============ -->
-<section class="screen desktop-only" id="scr-wizard" data-nav="wizard" data-title="新建阅卷工作" data-crumb="YSNP / 阅卷工作 / 新建">
+<section class="screen desktop-only" id="scr-wizard" data-nav="wizard" data-title="新建考试场次" data-crumb="YSNP / 考试场次 / 新建">
   <div class="desk-note card pad"><b>窄屏提示 · 内容仍可正常操作</b><div class="small muted" style="margin-top:.375rem">题目表格较宽，可左右滑动查看与编辑。批量建卷与评分细则维护在电脑浏览器（宽度 ≥ 1280px）中效率更高；答题卡模板请在「扫描答题卡」环节选择。</div><div style="margin-top:.75rem"><button class="btn sm" data-go="dash">返回工作台</button></div></div>
   <div class="steps" id="steps">
     <div class="step on" data-step="1"><b>1</b>基本信息</div><div class="step-line"></div>
@@ -1020,26 +986,23 @@ td[data-label="进度"]{width:9.5rem}
   </div>
 
   <div class="card step-panel" data-panel="1">
-    <div class="card-h"><div><h3>基本信息</h3><div class="sub">阅卷工作的名称、范围与判分方式</div></div>
+    <div class="card-h"><div><h3>基本信息</h3><div class="sub">考试场次的名称与范围</div></div>
       <div class="row" style="gap:8px">
         <select class="input" id="wdExam" style="width:min(17rem,100%)">
-          <option value="">— 已有阅卷工作（选择打开编辑） —</option>
+          <option value="">— 已有考试场次（选择打开编辑） —</option>
         </select>
-        <button class="btn sm" id="wdExamDel" title="删除选中的阅卷工作" style="color:var(--err);border-color:var(--err-line)">删除</button>
+        <button class="btn sm" id="wdExamDel" title="删除选中的考试场次" style="color:var(--err);border-color:var(--err-line)">删除</button>
       </div>
     </div>
     <div class="card-b col" style="gap:14px">
       <div class="grid2">
-        <div class="field"><label>阅卷工作名称</label><input class="input" id="wdName" value="高三英语期中考试"></div>
-        <div class="field"><label>科目</label><select class="input" id="wdSub"><option>英语</option><option>数学</option><option>语文</option></select></div>
+        <div class="field"><label>考试场次名称</label><input class="input" id="wdName" placeholder="如：高三英语期中考试"></div>
+        <div class="field"><label>科目</label><select class="input" id="wdSub"></select></div>
       </div>
       <div class="grid3">
-        <div class="field"><label>年级 / 班级</label><input class="input" id="wdCls" value="高三(2)班"></div>
-        <div class="field"><label>满分</label><input class="input num" id="wdFull" value="100"></div>
-        <div class="field"><label>考试日期</label><input class="input" id="wdDate" value="2026-11-18"></div>
-      </div>
-      <div class="field"><label>判分方式</label>
-        <div class="small muted">AI 先出预评分与批注，教师逐题复核确认；判分模型使用「个人设置」中的全局配置，无需在此重复填写</div>
+        <div class="field"><label>年级 / 班级</label><input class="input" id="wdCls" placeholder="如：高三(2)班"></div>
+        <div class="field"><label>满分</label><input class="input num" id="wdFull" placeholder="如：150"></div>
+        <div class="field"><label>考试日期</label><input class="input" id="wdDate" type="date"></div>
       </div>
     </div>
   </div>
@@ -1048,7 +1011,7 @@ td[data-label="进度"]{width:9.5rem}
     <div class="card-h"><div><h3>题目与评分细则</h3><div class="sub">在线表格 · 一行一题，直接粘贴答案与评分；可选从 Excel 导入</div></div><span class="badge ok" id="sheetHeadBadge">分值守恒 ✓</span></div>
     <div class="card-b">
       <div class="field" style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line2)">
-        <label>学生名单 <span class="small faint">（可选，不填也可创建阅卷工作）</span></label>
+        <label>学生名单 <span class="small faint">（可选，不填也可创建考试场次）</span></label>
         <div class="row"><textarea class="input" id="wdRoster" rows="2" style="min-height:44px;flex:1" placeholder="每行一名学生：学号 姓名 班级（可选，也可点右侧导入 CSV/TXT）"></textarea><button class="btn" id="wdRosterBtn">导入名单</button><input type="file" id="wdRosterFile" accept=".csv,.txt,.tsv" style="display:none"></div>
         <div class="small muted" style="margin-top:6px">未录入时：采集答题卡可通过文件名/条码绑定学号，也可在复核前手动指定学生；录入后会自动生成答题卡占位行并统计已采集份数。</div>
       </div>
@@ -1079,20 +1042,20 @@ td[data-label="进度"]{width:9.5rem}
     <div class="card-b" style="display:grid;grid-template-columns:1fr 300px;gap:16px">
       <div class="tw"><table>
         <tbody>
-          <tr><th style="width:130px">阅卷工作</th><td data-label="阅卷工作" id="cfName">—</td></tr>
-          <tr><th>班级 / 人数</th><td data-label="阅卷工作" id="cfClass">—</td></tr>
-          <tr><th>题目结构</th><td data-label="阅卷工作" id="cfStructure">—</td></tr>
-          <tr><th>判分通道</th><td data-label="阅卷工作" id="cfChannels">—</td></tr>
+          <tr><th style="width:130px">考试场次</th><td data-label="考试场次" id="cfName">—</td></tr>
+          <tr><th>班级 / 人数</th><td data-label="考试场次" id="cfClass">—</td></tr>
+          <tr><th>题目结构</th><td data-label="考试场次" id="cfStructure">—</td></tr>
+          <tr><th>判分通道</th><td data-label="考试场次" id="cfChannels">—</td></tr>
           <tr><th>分值校验</th><td data-label="分值校验" id="cfScore">—</td></tr>
-          <tr><th>答题卡采集</th><td data-label="答题卡采集">创建后到「扫描答题卡」选择考试项目与模板，上传或高拍仪扫描；一摞多卡按顺序切分</td></tr>
+          <tr><th>答题卡采集</th><td data-label="答题卡采集">创建后到「扫描答题卡」选择考试场次与模板，上传或高拍仪扫描；一摞多卡按顺序切分</td></tr>
           <tr><th>分值归属</th><td data-label="分值归属">每题分数记在所属答题卡上，按答卷汇总为学生总分，缺卡阻断发布</td></tr>
-          <tr><th>判分模型</th><td data-label="阅卷工作" id="cfModel">读取个人设置中…</td></tr>
+          <tr><th>判分模型</th><td data-label="考试场次" id="cfModel">读取个人设置中…</td></tr>
         </tbody>
       </table></div>
       <div class="col">
         <div class="card" style="box-shadow:none"><div class="card-b col" style="gap:8px">
           <b style="font-size:var(--t-md)">创建后会发生什么</b>
-          <div class="small muted">1. 进入「扫描答题卡」，选考试项目与模板，上传/扫描整摞卡</div>
+          <div class="small muted">1. 进入「扫描答题卡」，选考试场次与模板，上传/扫描整摞卡</div>
           <div class="small muted">2. 本地矫正切图 + 按题型分发通道，AI 出预评分</div>
           <div class="small muted">3. 教师复核每题分数，改分与采纳均留痕</div>
           <div class="small muted">4. 答卷卡齐且全部复核后方可发布，按学生汇总</div>
@@ -1108,86 +1071,45 @@ td[data-label="进度"]{width:9.5rem}
 </section>
 
 <!-- ============ 4 扫描答题卡 ============ -->
-<section class="screen" id="scr-scan" data-nav="scan" data-title="扫描答题卡" data-crumb="YSNP / 阅卷工作 / 扫描答题卡">
-  <div class="steps" id="scSteps">
-    <div class="step on" data-step="1"><b>1</b>扫描模式</div><div class="step-line"></div>
-    <div class="step" data-step="2"><b>2</b>考试项目与模板</div><div class="step-line"></div>
-    <div class="step" data-step="3"><b>3</b>上传或扫描答题卡</div>
-  </div>
-
-  <div class="card step-panel" data-panel="1">
-    <div class="card-h"><div><h3>① 扫描模式</h3><div class="sub">先确定答题卡与学生信息的对应方式：批量扫描，还是多张归为一套</div></div></div>
-    <div class="card-b col" style="gap:14px">
-      <div class="grid2" style="align-items:stretch">
-        <div class="card sc-mode-card" style="cursor:pointer" id="scCardSingle" onclick="setScMode('single')">
-          <div class="card-h" style="margin-bottom:8px"><span style="font-weight:650;font-size:var(--t-lg)">批量扫描</span><span class="badge ok">每张卡都有学生信息</span></div>
-          <div class="card-b">
-            <div class="small" style="line-height:1.7"><b>适用：</b>单页答题卡，或每张卡上都印有学生学号 / 条形码 / 姓名填写区。</div>
-            <div class="small muted" style="line-height:1.7;margin-top:6px">系统自动识别每张卡的学号，独立建立该生成绩记录，可一次批量上传整摞。</div>
-          </div>
-        </div>
-        <div class="card sc-mode-card" style="cursor:pointer" id="scCardMulti" onclick="setScMode('multi_first')">
-          <div class="card-h" style="margin-bottom:8px"><span style="font-weight:650;font-size:var(--t-lg)">单套归并扫描</span><span class="badge warn">只有首张卡有学生信息</span></div>
-          <div class="card-b">
-            <div class="small" style="line-height:1.7"><b>适用：</b>多张一套的答题卡（第 1 张客观题含学号，第 2、3 张主观题 / 作文无学号）。</div>
-            <div class="small muted" style="line-height:1.7;margin-top:6px">系统按"前 N 张为 1 套"自动归并，副卡自动挂载首张卡识别出的学号，合成一位学生的完整答卷。</div>
-          </div>
-        </div>
+<section class="screen" id="scr-scan" data-nav="scan" data-title="扫描答题卡" data-crumb="YSNP / 考试场次 / 扫描答题卡">
+ <div class="col" style="gap:var(--s5)">
+  <div class="card">
+    <div class="card-b row" style="flex-wrap:wrap;gap:8px 12px;padding:10px 14px">
+      <select class="input" id="scExam" style="flex:1 1 12rem;max-width:20rem">
+        <option value="">— 请选择已有考试场次 —</option>
+      </select>
+      <div class="seg" id="scModeSeg">
+        <button type="button" id="scCardSingle" onclick="setScMode('single')">批量扫描</button>
+        <button type="button" id="scCardMulti" onclick="setScMode('multi_first')">单套归并</button>
       </div>
-      <div class="privacy"><div><b>当前选择</b><span id="scModeNow">批量扫描（每张答题卡均含学生信息）</span></div></div>
-      <div class="sc-step-actions">
-        <button class="btn primary" id="scStep1Next">下一步：配置考试项目与答题卡模板</button>
-      </div>
+      <select class="input" id="scPerSet" style="display:none;width:7.5rem">
+        <option value="2" selected>2 页/套</option>
+        <option value="1">1 页/套</option>
+        <option value="3">3 页/套</option>
+        <option value="4">4 页/套</option>
+      </select>
+      <div id="scMultiTplBox" style="display:contents"></div>
+      <button class="btn sm" data-go="tpl" style="margin-left:auto">管理模板</button>
     </div>
   </div>
 
-  <div class="card step-panel" data-panel="2" style="display:none">
-    <div class="card-h"><div><h3>② 考试项目与答题卡模板</h3><div class="sub">选择已有阅卷工作并配置对应页数的答题卡模板</div></div><button class="btn sm" data-go="tpl">管理模板</button></div>
-    <div class="card-b col" style="gap:12px">
-      <div class="field"><label>阅卷工作（已有考试项目）</label>
-        <select class="input" id="scExam">
-          <option value="">— 请选择已有阅卷工作 —</option>
-        </select>
-      </div>
-      <div class="small muted" id="scExamInfo">请先选择或创建一个阅卷工作</div>
-      <div class="field" style="border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--card)">
-        <label style="margin-bottom:8px;display:block"><b>答题卡模板配置</b><span class="small muted" id="scTplTitleHint">（当前为批量扫描模式：单卡单模板）</span></label>
-        <div id="scMultiTplBox" class="col" style="gap:8px">
-          <!-- 动态渲染单卡或多卡模板选择框 -->
-        </div>
-      </div>
-      <div class="field" id="scPerSetField" style="display:none"><label>每套答题卡包含几页（归并组大小）</label>
-        <select class="input" id="scPerSet">
-          <option value="2" selected>2 页/套（默认）</option>
-          <option value="1">1 页/套</option>
-          <option value="3">3 页/套</option>
-          <option value="4">4 页/套</option>
-        </select>
-      </div>
-      <div class="small muted" id="scTemplateInfo" style="margin-top:2px">本场使用已选模板。</div>
-      <div class="privacy" style="margin-top:6px"><div><b>原图不出内网</b>矫正切图与 OMR 在本地完成，仅脱敏答题区图像与细则上云判分。</div></div>
-      <div class="sc-step-actions" style="justify-content:space-between">
-        <button class="btn" id="scStep2Back">上一步：返回扫描模式</button>
-        <button class="btn primary" id="scStep2Next">下一步：上传或扫描答题卡</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="card step-panel" data-panel="3" style="display:none">
-    <div class="card-h"><div><h3>③ 上传或扫描答题卡</h3><div class="sub">批量上传照片 / PDF，或高拍仪连续扫描整摞；后台自动处理</div></div><button class="badge off" type="button" data-cam-btn title="打开本机高拍仪取景窗"><i class="dot"></i><span data-cam-label>高拍仪未连接</span></button></div>
+  <div class="card">
+    <div class="card-h"><div><h3>上传或扫描答题卡</h3><div class="sub">批量上传照片 / PDF，或高拍仪连续扫描整摞；后台自动处理</div></div><button class="badge off" type="button" data-cam-btn title="打开本机高拍仪取景窗"><i class="dot"></i><span data-cam-label>高拍仪未连接</span></button></div>
     <div class="card-b">
       <div class="sc-drop" id="scDrop">
         <div class="sc-drop-ic">↑</div>
-        <b>拖拽图片到这里，或点击选择文件</b>
-        <div class="small muted" style="margin-top:5px">支持 JPG / PNG / PDF · 请按扫描顺序命名 · 可一次选整摞</div>
-        <div class="row" style="justify-content:center;margin-top:12px">
-          <button class="btn primary" id="scPick">选择文件</button>
-          <button class="btn" id="scCapture">高拍仪扫一张</button>
-          <button class="btn" id="scCaptureAll">连续扫描整摞</button>
+        <div class="sc-drop-tx">
+          <b>拖拽图片到这里，或点击选择文件</b>
+          <div class="small muted">支持 JPG / PNG / PDF · 请按扫描顺序命名 · 可一次选整摞</div>
+        </div>
+        <div class="sc-drop-btns">
+          <button class="btn primary sm" id="scPick">选择文件</button>
+          <button class="btn sm" id="scCapture">高拍仪扫一张</button>
+          <button class="btn sm" id="scCaptureAll">连续扫描整摞</button>
         </div>
         <input type="file" id="scFile" multiple accept="image/*,.pdf" style="display:none">
       </div>
-      <div class="row" style="margin-top:10px;gap:14px">
+      <div class="row sc-toggles" style="margin-top:6px;gap:8px">
         <label class="tgl"><input type="checkbox" id="scAutoPerspective" checked>透视校正</label>
         <label class="tgl"><input type="checkbox" id="scAutoDeskew" checked>倾斜矫正</label>
         <label class="tgl"><input type="checkbox" id="scAutoTrim" checked>去黑边</label>
@@ -1197,32 +1119,22 @@ td[data-label="进度"]{width:9.5rem}
       </div>
 
       <div class="card" style="box-shadow:none;margin-top:14px">
-        <div class="card-h"><div><h3>处理队列</h3><div class="sub">图像增强 → 矫正 → 切割 → AI 识别判分（后台异步执行）</div></div><span class="badge" id="scCount">0 张</span></div>
+        <div class="card-h"><div><h3>处理队列</h3></div><span class="badge" id="scCount" title="图像增强 → 矫正 → 切割 → AI 识别判分（后台异步执行）">0 张</span></div>
         <div class="card-b" style="padding:0">
-          <div class="sc-table-wrap" id="scQueue">
-            <div class="sc-empty">还没有采集到答题卡。<br>选好考试项目与答题卡模板后，上传或扫描即可在下方看到处理进度。</div>
+          <div class="sc-grid-wrap" id="scQueue">
+            <div class="sc-empty">还没有采集到答题卡。<br>选好上方的考试场次与答题卡模板后，上传或扫描即可在下方看到处理进度。</div>
           </div>
         </div>
         <div class="card-b" style="border-top:1px solid var(--line2)">
-          <div class="row"><span class="small muted" id="scProgress">已采集 0 张</span><div class="grow"></div><button class="btn" id="scClear">清空</button><button class="btn primary" id="scFinish" disabled>进入考卷阅卷</button></div>
+          <div class="row"><span class="small muted" id="scProgress">已采集 0 张</span><div class="grow"></div><button class="btn" id="scClear">清空</button><button class="btn primary" id="scFinish" disabled>进入教师复核</button></div>
         </div>
-      </div>
-      <div class="sc-step-actions" style="margin-top:14px;justify-content:flex-start">
-        <button class="btn" id="scStep3Back">上一步：返回考试项目与模板</button>
       </div>
     </div>
   </div>
+ </div>
 </section>
 
-<div class="sc-pred" id="scPred"><div class="sc-pred-title" id="scPredTitle">切割后答题区</div><div class="sc-pred-grids" id="scPredGrids"></div><div class="sc-pred-note" id="scPredNote"></div></div>
-<div class="sc-done-modal" id="scDone"><div class="sc-done-card">
-  <div class="sc-done-head">处理完成，可进入阅卷复核<div class="sub">AI 多模态判分结果已生成，教师复核后即可发布</div></div>
-  <div class="sc-done-body">
-    <div class="sc-done-kv" id="scDoneKv"></div>
-    <div class="small muted">鼠标可移离后关闭，或点击「开始复核」进入考卷阅卷环节。</div>
-    <div class="row"><button class="btn" id="scDoneClose">关闭</button><div class="grow"></div><button class="btn primary" id="scDoneGo">开始复核</button></div>
-  </div>
-</div></div>
+<div class="sc-pred" id="scPred"><div class="sc-pred-title" id="scPredTitle">学生信息切片</div><div class="sc-pred-grids" id="scPredGrids"></div><div class="sc-pred-note" id="scPredNote"></div></div>
 
 <div class="sc-done-modal" id="camModal"><div class="cam-card">
   <div class="cam-head">
@@ -1265,8 +1177,8 @@ td[data-label="进度"]{width:9.5rem}
   </div>
 </div></div>
 
-<!-- ============ 5 阅卷复核 ============ -->
-<section class="screen desktop-only" id="scr-grade" data-nav="grade" data-title="阅卷复核" data-crumb="YSNP / 阅卷工作 / 阅卷复核">
+<!-- ============ 5 教师复核 ============ -->
+<section class="screen desktop-only" id="scr-grade" data-nav="grade" data-title="教师复核" data-crumb="YSNP / 考试场次 / 教师复核">
   <div class="desk-note card pad"><b>窄屏提示 · 内容仍可正常操作</b><div class="small muted" style="margin-top:.375rem">答题卡切片与识别结果已改为上下排列，可在手机与平板上查看、改分与确认。需要对照原图快速逐题批量复核时，仍建议使用电脑。</div><div style="margin-top:.75rem"><button class="btn sm" data-go="dash">返回工作台</button></div></div>
 
   <!-- 顶部：考试 + 答题卡列表 -->
@@ -1440,12 +1352,12 @@ td[data-label="进度"]{width:9.5rem}
 <!-- ============ 6 成绩发布 ============ -->
 <section class="screen" id="scr-score" data-nav="score" data-title="成绩统计与发布" data-crumb="YSNP / 成绩统计">
   <div class="spread">
-    <div class="row"><select class="input" id="scoreExam"></select><span class="badge" id="scoreBadge">未选择</span><span class="small muted" id="scoreMeta">选择阅卷工作后按后端数据实时统计</span></div>
+    <div class="row"><select class="input" id="scoreExam"></select><span class="badge" id="scoreBadge">未选择</span><span class="small muted" id="scoreMeta">选择考试场次后按后端数据实时统计</span></div>
     <div class="row"><button class="btn" id="scoreRefresh">刷新</button><button class="btn" id="scoreExport">导出汇总表</button><button class="btn primary" id="publish">发布成绩</button></div>
   </div>
 
   <div class="grid4">
-    <div class="card kpi"><div class="k">平均分</div><div class="v num" id="kpiAvg">—</div><div class="d" id="kpiAvgNote">选择阅卷工作后显示</div></div>
+    <div class="card kpi"><div class="k">平均分</div><div class="v num" id="kpiAvg">—</div><div class="d" id="kpiAvgNote">选择考试场次后显示</div></div>
     <div class="card kpi"><div class="k">最高 / 最低</div><div class="v num" id="kpiMaxMin">—</div><div class="d" id="kpiMaxMinNote">—</div></div>
     <div class="card kpi"><div class="k">复核进度</div><div class="v num" id="kpiReview">—</div><div class="progress ok"><i id="kpiReviewBar" style="width:0%"></i></div></div>
     <div class="card kpi"><div class="k">AI 评分采纳率</div><div class="v num" id="kpiAdopt">—</div><div class="d" id="kpiAdoptNote">—</div></div>
@@ -1454,12 +1366,12 @@ td[data-label="进度"]{width:9.5rem}
   <div class="split even">
     <div class="card">
       <div class="card-h"><div><h3>分数段分布</h3><div class="sub" id="distSub">—</div></div></div>
-      <div class="card-b"><div class="bars" id="scoreBars"><div class="small muted">尚未选择阅卷工作。</div></div></div>
+      <div class="card-b"><div class="bars" id="scoreBars"><div class="small muted">尚未选择考试场次。</div></div></div>
     </div>
 
     <div class="card">
       <div class="card-h"><div><h3>发布前检查</h3><div class="sub">结论来自后端真实状态，非页面预设</div></div></div>
-      <div class="card-b" id="scoreChecks"><div class="small muted">尚未选择阅卷工作。</div></div>
+      <div class="card-b" id="scoreChecks"><div class="small muted">尚未选择考试场次。</div></div>
     </div>
   </div>
 
@@ -1468,7 +1380,7 @@ td[data-label="进度"]{width:9.5rem}
       <div class="row"><input class="search" id="scoreSearch" placeholder="搜索姓名 / 学号"><button class="btn sm" id="scoreFilter">筛选</button></div></div>
     <div class="tw"><table>
       <thead><tr><th>学号</th><th>姓名</th><th class="num">卡数</th><th class="num">总分</th><th>复核状态</th><th>缺卡</th></tr></thead>
-      <tbody id="scoreRows"><tr><td colspan="6" class="small muted">尚未选择阅卷工作。</td></tr></tbody>
+      <tbody id="scoreRows"><tr><td colspan="6" class="small muted">尚未选择考试场次。</td></tr></tbody>
     </table></div>
   </div>
 </section>
@@ -1476,7 +1388,7 @@ td[data-label="进度"]{width:9.5rem}
 <!-- ============ 7 个人设置 ============ -->
 <section class="screen" id="scr-setting" data-nav="setting" data-title="个人设置" data-crumb="YSNP / 个人设置">
   <div class="card">
-    <div class="card-h"><div><h3>判分模型（全局个人设置）</h3><div class="sub">保存一次，自动应用于你后续所有阅卷工作</div></div><span class="badge ok" id="llmState">已连接</span></div>
+    <div class="card-h"><div><h3>判分模型（全局个人设置）</h3><div class="sub">保存一次，自动应用于你后续所有考试场次</div></div><span class="badge ok" id="llmState">已连接</span></div>
 
     <div class="setrow">
       <div><h4>多模态判分模型</h4><p>用于作文题与主观题读图判分</p></div>
@@ -1489,7 +1401,7 @@ td[data-label="进度"]{width:9.5rem}
           </div>
         </div>
         <div class="privacy"><div><b>凭据加密存储</b>API Key 使用服务端密钥加密后落库，界面仅回显掩码，不会随阅卷任务数据一同导出。</div></div>
-        <div class="row"><button class="btn primary" id="saveLlm">保存配置</button><button class="btn" id="testLlm">测试连接</button><span class="small muted" id="llmTip">保存后自动应用于所有阅卷工作的 AI 判分</span></div>
+        <div class="row"><button class="btn primary" id="saveLlm">保存配置</button><button class="btn" id="testLlm">测试连接</button><span class="small muted" id="llmTip">保存后自动应用于所有考试场次的 AI 判分</span></div>
       </div>
     </div>
 
@@ -1621,7 +1533,7 @@ td[data-label="进度"]{width:9.5rem}
         <div class="card-h"><div><h3>字体与层级</h3><div class="sub">界面用系统无衬线，手写内容用手写体区分</div></div></div>
         <div class="card-b col" style="gap:12px">
           <div><div style="font-size:var(--t-3xl);font-weight:700;letter-spacing:-.03em" class="num">82 / 100</div><div class="small muted">KPI 数字 · --t-3xl（34px）/ 700 / tabular-nums</div></div>
-          <div><div style="font-size:var(--t-xl);font-weight:700">页面标题 · 阅卷复核</div><div class="small muted">--t-xl（20px）/ 700</div></div>
+          <div><div style="font-size:var(--t-xl);font-weight:700">页面标题 · 教师复核</div><div class="small muted">--t-xl（20px）/ 700</div></div>
           <div><div style="font-size:var(--t-lg);font-weight:650">卡片标题 · AI 预评分</div><div class="small muted">--t-lg（17px）/ 650</div></div>
           <div><div>正文 · 教师确认后即为最终成绩</div><div class="small muted">--t-base（15px）/ 400 · 全局最小正文</div></div>
           <div><div style="font-family:var(--hand);font-size:var(--t-lg)">I have went to the library last week.</div><div class="small muted">学生手写内容 · 手写体，仅用于试卷呈现</div></div>
@@ -1803,7 +1715,7 @@ const ICON={
   score:'<path d="M3 13V8M8 13V4M13 13V6"/>',
   setting:'<circle cx="8" cy="8" r="2.4"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/>'
 };
-const NAV=[['dash','工作台','dash'],['wizard','阅卷工作','work'],['scan','扫描答题卡','scan'],['grade','考卷阅卷','grade'],['tpl','模板库','tpl'],['score','成绩统计','score'],['setting','个人设置','setting']];
+const NAV=[['dash','工作台','dash'],['wizard','考试场次','work'],['scan','扫描答题卡','scan'],['grade','教师复核','grade'],['tpl','模板库','tpl'],['score','成绩统计','score'],['setting','个人设置','setting']];
 const GO={dash:'dash',wizard:'wizard',scan:'scan',grade:'grade',tpl:'tpl',score:'score',setting:'setting'};
 /* 侧栏分组：教师按「先看概览 → 走阅卷流程 → 管资源设置」的顺序使用 */
 const NAV_GROUPS=[['',   ['dash']],
@@ -1824,7 +1736,7 @@ document.querySelectorAll('.screen[data-nav]').forEach(sec=>{
   const items=NAV_GROUPS.map(([grp,ids])=>
     (grp?`<div class="nav-grp lbl">${grp}</div>`:'')+ids.map(id=>navLink(id,nav)).join('')
   ).join('');
-  const SHORT={wizard:'阅卷工作',scan:'扫卡',grade:'阅卷',score:'成绩',setting:'设置'};
+  const SHORT={wizard:'考试场次',scan:'扫卡',grade:'复核',score:'成绩',setting:'设置'};
   const tabs=NAV.filter(([id])=>id!=='tpl').map(([id,label,ic])=>`<a class="${id===nav?'on':''}" data-go="${GO[id]}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICON[ic]}</svg><span>${SHORT[id]||label}</span></a>`).join('');
   sec.innerHTML=`
   <div class="app">
@@ -1845,7 +1757,6 @@ document.querySelectorAll('.screen[data-nav]').forEach(sec=>{
           <span class="fsctl-now" data-fs-now>标准</span>
           <button type="button" data-fs="+" title="放大字号" aria-label="放大字号">A＋</button>
         </div>
-        <button class="badge off" type="button" data-cam-btn title="打开本机高拍仪取景窗"><i class="dot"></i><span data-cam-label>高拍仪未连接</span></button>
         <div class="whoami" title="${TEACHER_NAME}">${TEACHER_NAME}</div>
       </header>
       <div class="body">${body}</div>
@@ -1897,6 +1808,42 @@ document.addEventListener('click',e=>{
 });
 /* ---------- 向导步骤与已有工作管理 ---------- */
 let step=1;
+const SUBJECTS=['语文','数学','英语','日语','俄语','德语','法语','西班牙语',
+  '物理','化学','生物','政治','思想政治','历史','地理','道德与法治',
+  '科学','信息技术','通用技术','人工智能','音乐','舞蹈','美术','书法',
+  '体育与健康','劳动','心理健康','综合实践活动','其他'];
+function todayStr(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function blankSheetRow(){return {part:'',qno:'',qtype:'choice',answer:'',per:'',stem:'',rubric:''};}
+function fillSubjects(){
+  const sel=document.getElementById('wdSub');
+  sel.innerHTML=SUBJECTS.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+}
+/* 库里可能存有列表外的旧科目，选中时补一个临时选项，避免回填被静默清空 */
+function setSubject(v){
+  const sel=document.getElementById('wdSub'), val=String(v||'').trim();
+  if(val && !SUBJECTS.includes(val) && ![...sel.options].some(o=>o.value===val)) sel.add(new Option(val,val));
+  sel.value=val||'英语';
+}
+/* 第 1 步必填项：名称、满分、考试日期 */
+function checkStep1(){
+  const g=id=>document.getElementById(id);
+  const miss=[];
+  if(!g('wdName').value.trim())miss.push('考试场次名称');
+  if(!(parseFloat(g('wdFull').value)>0))miss.push('满分');
+  if(!g('wdDate').value)miss.push('考试日期');
+  if(miss.length)toast('请先填写：'+miss.join('、'));
+  return !miss.length;
+}
+function resetWizardForm(){
+  document.getElementById('wdName').value='';
+  document.getElementById('wdCls').value='';
+  document.getElementById('wdFull').value='';
+  document.getElementById('wdRoster').value='';
+  document.getElementById('wdDate').value=todayStr();
+  setSubject('英语');
+  sheetRows=[blankSheetRow()];sheetSel=0;
+  renderSheet();
+}
 function renderStep(){
   document.querySelectorAll('#scr-wizard .step-panel').forEach(p=>p.style.display=+p.dataset.panel===step?'block':'none');
   document.querySelectorAll('#steps .step').forEach(s=>{
@@ -1906,7 +1853,7 @@ function renderStep(){
   });
   document.getElementById('prevStep').disabled=step===1;
   const editingActivated=editingExamStatus&&editingExamStatus!=='draft';
-  document.getElementById('nextStep').textContent=step===3?(editingActivated?'保存修改':'创建阅卷工作'):'下一步';
+  document.getElementById('nextStep').textContent=step===3?(editingActivated?'保存修改':'创建考试场次'):'下一步';
   if(step===3){ try{ syncConfirm(); }catch(e){ console.warn('syncConfirm',e); } }
   else { const nb=document.getElementById('nextStep'); if(nb)nb.disabled=false; }
   if(typeof sheetSyncNav==='function')sheetSyncNav();
@@ -1932,7 +1879,7 @@ function wizardPayload(){
     }))
   };
 }
-// 同一份草稿只建一次，避免反复“保存草稿”产生多个阅卷工作
+// 同一份草稿只建一次，避免反复“保存草稿”产生多个考试场次
 let draftExamId=null;
 // 当前在向导中打开的考卷状态（null=未关联；draft/collecting/...）；已激活考卷只保存修改、不再激活
 let editingExamStatus=null;
@@ -1953,16 +1900,16 @@ async function wizardSaveDraft(){
   return examId;
 }
 document.getElementById('nextStep').addEventListener('click',async ()=>{
-  if(step<3){step++;renderStep();}
+  if(step<3){if(step===1&&!checkStep1())return;step++;renderStep();}
   else{
     try {
       if(!sheetValid()){ toast('题目分值或题号不完整，请回到第 2 步修正'); step=2; renderStep(); return; }
       const examId = await wizardSaveDraft();
       if(editingExamStatus && editingExamStatus!=='draft'){
-        toast('阅卷工作修改已保存，ID: ' + examId);
+        toast('考试场次修改已保存，ID: ' + examId);
         draftExamId=null; editingExamStatus=null;
         loadWorkDropdown();
-        step=1; renderStep(); go('dash');
+        step=1; resetWizardForm(); renderStep(); go('dash');
         return;
       }
       // 校验 + 激活：激活后才能采集与判分，否则考卷永远停在草稿
@@ -1972,10 +1919,10 @@ document.getElementById('nextStep').addEventListener('click',async ()=>{
         return;
       }
       await apiClient.post(`/api/exams/${examId}/activate`, {});
-      toast('阅卷工作已创建并激活，ID: ' + examId + (v.warnings && v.warnings.length ? '（' + v.warnings[0].warning + '）' : ''));
+      toast('考试场次已创建并激活，ID: ' + examId + (v.warnings && v.warnings.length ? '（' + v.warnings[0].warning + '）' : ''));
       draftExamId=null; editingExamStatus=null;
       loadWorkDropdown();
-      step=1;renderStep();go('scan');
+      step=1;resetWizardForm();renderStep();go('scan');
     } catch (err) {
       toast('保存失败: ' + err.message);
     }
@@ -1993,7 +1940,7 @@ document.getElementById('saveDraft').addEventListener('click',async ()=>{
 /* 第 3 步「确认创建」：逐项回显第 1/2 步的真实填写值 */
 function syncConfirm(){
   const g=id=>document.getElementById(id);
-  const name=(g('wdName').value||'').trim()||'未命名阅卷工作';
+  const name=(g('wdName').value||'').trim()||'未命名考试场次';
   const sub=(g('wdSub').value||'').trim();
   const date=(g('wdDate').value||'').trim();
   g('cfName').textContent=name+(sub?' · '+sub:'')+(date?' · '+date:'');
@@ -2055,13 +2002,13 @@ if(rosterFile){
     const f=e.target.files && e.target.files[0];
     if(!f)return;
     const rd=new FileReader();
-    rd.onload=()=>{ document.getElementById('wdRoster').value=String(rd.result||'').replace(/^﻿/,''); toast('名单已载入，创建阅卷工作时一并提交'); };
+    rd.onload=()=>{ document.getElementById('wdRoster').value=String(rd.result||'').replace(/^﻿/,''); toast('名单已载入，创建考试场次时一并提交'); };
     rd.readAsText(f,'utf-8');
     e.target.value='';
   });
 }
 
-/* 已有阅卷工作下拉框逻辑 - 联动后端 */
+/* 已有考试场次下拉框逻辑 - 联动后端 */
 async function loadWorkDropdown(selectedName=''){
   const sel=document.getElementById('wdExam');
   if(!sel)return;
@@ -2073,7 +2020,7 @@ async function loadWorkDropdown(selectedName=''){
   } catch(e) {
     console.warn('Failed to load exams', e);
   }
-  sel.innerHTML='<option value="">— 已有阅卷工作（选择打开编辑） —</option>'+items.map(it=>`<option value="${it.id}" data-status="${esc(it.status)}">${esc(it.name)} (${esc(it.grade_class)} · ${esc(it.subject)} · ${esc(it.status)}${it.created_by_name?' · 创建人 '+esc(it.created_by_name):''})</option>`).join('');
+  sel.innerHTML='<option value="">— 已有考试场次（选择打开编辑） —</option>'+items.map(it=>`<option value="${it.id}" data-status="${esc(it.status)}">${esc(it.name)} (${esc(it.grade_class)} · ${esc(it.subject)} · ${esc(it.status)}${it.created_by_name?' · 创建人 '+esc(it.created_by_name):''})</option>`).join('');
 }
 
 const wdExamSelect=document.getElementById('wdExam');
@@ -2081,8 +2028,8 @@ if(wdExamSelect){
   wdExamSelect.addEventListener('change',async e=>{
     const examId=e.target.value;
     if(!examId){
-      draftExamId=null;editingExamStatus=null;renderStep();
-      toast('已取消关联考试，保存将新建阅卷工作');
+      draftExamId=null;editingExamStatus=null;resetWizardForm();renderStep();
+      toast('已取消关联考试，保存将新建考试场次');
       return;
     }
     try {
@@ -2092,10 +2039,10 @@ if(wdExamSelect){
       draftExamId=+examId;
       editingExamStatus=exam.status||'draft';
       document.getElementById('wdName').value=exam.name||'';
-      document.getElementById('wdSub').value=exam.subject||'英语';
+      setSubject(exam.subject);
       document.getElementById('wdCls').value=exam.grade_class||'';
-      document.getElementById('wdFull').value=exam.full_score||'100';
-      document.getElementById('wdDate').value=exam.exam_date||'';
+      document.getElementById('wdFull').value=exam.full_score||'';
+      document.getElementById('wdDate').value=exam.exam_date||todayStr();
       document.getElementById('wdRoster').value=(res.roster||[]).map(r=>[r.student_no,r.name,r.class_name].filter(Boolean).join(' ')).join('\n');
       sheetRows = questions.map(q => ({
         part: q.part,
@@ -2106,12 +2053,13 @@ if(wdExamSelect){
         stem: q.stem,
         rubric: q.rubric
       }));
+      if(!sheetRows.length) sheetRows=[blankSheetRow()];
       sheetSel = 0;
       renderSheet();
       renderStep();
       toast(editingExamStatus==='draft'
-        ? '已加载阅卷工作：「'+exam.name+'」（草稿）'
-        : '已加载阅卷工作：「'+exam.name+'」（当前状态 '+editingExamStatus+'，可修改并保存）');
+        ? '已加载考试场次：「'+exam.name+'」（草稿）'
+        : '已加载考试场次：「'+exam.name+'」（当前状态 '+editingExamStatus+'，可修改并保存）');
     } catch (err) {
       toast('加载失败: ' + err.message);
     }
@@ -2122,23 +2070,28 @@ const wdExamDelBtn=document.getElementById('wdExamDel');
 if(wdExamDelBtn){
   wdExamDelBtn.addEventListener('click',async ()=>{
     const examId=wdExamSelect.value;
-    if(!examId){toast('请先在下拉框中选择要删除的阅卷工作');return;}
-    if(!confirm('确定删除该阅卷工作？'))return;
+    if(!examId){toast('请先在下拉框中选择要删除的考试场次');return;}
+    if(!confirm('确定删除该考试场次？'))return;
     try {
       await apiClient.delete(`/api/exams/${examId}`);
       if(draftExamId===+examId)draftExamId=null;
       await loadWorkDropdown();
       wdExamSelect.value='';
-      toast('阅卷工作已成功删除');
+      toast('考试场次已成功删除');
     } catch(e) {
       toast('删除失败: ' + e.message);
     }
   });
 }
 
+/* 向导初始态：科目全量、默认英语、考试日期默认今天 */
+fillSubjects();
+setSubject('英语');
+document.getElementById('wdDate').value=todayStr();
+
 loadWorkDropdown();
 
-/* ---------- 阅卷复核（真实数据版） ---------- */
+/* ---------- 教师复核（真实数据版） ---------- */
 let rvSheets=[], rvExams=[], rvExamId=null, rvCurrent=null, rvDetail=null;
 function rvNum(v){ return (v==null||v==='')?'—':v; }
 function rvFmt(v){ return (v==null||v==='')?'—':(typeof v==='number'?String(v):v); }
@@ -2692,7 +2645,7 @@ async function scoreLoadDropdown(){
     const res=await apiClient.get('/api/exams');
     const items=res.exams||[];
     const cur=sel.value||scoreExamId||'';
-    sel.innerHTML='<option value="">— 选择阅卷工作 —</option>'+items.map(e=>
+    sel.innerHTML='<option value="">— 选择考试场次 —</option>'+items.map(e=>
       `<option value="${e.id}" data-full="${e.full_score}" data-status="${esc(e.status)}">${esc(e.name)}（${esc(e.grade_class||'—')} · ${esc(e.status)} · ${e.student_count||0} 份）</option>`).join('');
     if(cur && items.some(e=>String(e.id)===String(cur))) sel.value=cur;
     else if(!cur && items.length===1) sel.value=items[0].id;
@@ -2704,11 +2657,11 @@ async function scoreLoadDropdown(){
 async function scoreRender(){
   const badge=document.getElementById('scoreBadge'), meta=document.getElementById('scoreMeta');
   if(!scoreExamId){
-    badge.className='badge'; badge.textContent='未选择'; meta.textContent='选择阅卷工作后按后端数据实时统计';
+    badge.className='badge'; badge.textContent='未选择'; meta.textContent='选择考试场次后按后端数据实时统计';
     ['kpiAvg','kpiMaxMin','kpiReview','kpiAdopt'].forEach(id=>document.getElementById(id).textContent='—');
-    document.getElementById('scoreBars').innerHTML='<div class="small muted">尚未选择阅卷工作。</div>';
-    document.getElementById('scoreChecks').innerHTML='<div class="small muted">尚未选择阅卷工作。</div>';
-    document.getElementById('scoreRows').innerHTML='<tr><td colspan="6" class="small muted">尚未选择阅卷工作。</td></tr>';
+    document.getElementById('scoreBars').innerHTML='<div class="small muted">尚未选择考试场次。</div>';
+    document.getElementById('scoreChecks').innerHTML='<div class="small muted">尚未选择考试场次。</div>';
+    document.getElementById('scoreRows').innerHTML='<tr><td colspan="6" class="small muted">尚未选择考试场次。</td></tr>';
     return;
   }
   badge.className='badge'; badge.textContent='加载中';
@@ -2770,7 +2723,7 @@ function scoreRenderRows(){
 }
 
 document.getElementById('publish').addEventListener('click',async e=>{
-  if(!scoreExamId){ toast('请先选择阅卷工作'); return; }
+  if(!scoreExamId){ toast('请先选择考试场次'); return; }
   const btn=e.currentTarget;
   btn.disabled=true;
   try{
@@ -2785,7 +2738,7 @@ document.getElementById('publish').addEventListener('click',async e=>{
 });
 
 document.getElementById('scoreExport').addEventListener('click',async()=>{
-  if(!scoreExamId){ toast('请先选择阅卷工作'); return; }
+  if(!scoreExamId){ toast('请先选择考试场次'); return; }
   try{
     const res=await apiClient.get('/api/statistics/exam/'+scoreExamId+'/export.xlsx');
     const rows=res.rows||[];
@@ -3557,27 +3510,31 @@ function demoRows(){
   add('Part 4','1','subjective','','15','Translate the following paragraph into English（立秋，5 句）…','15 分制五档（14/11/8/5/2，未作答 0）：总体印象定档，不逐点加总，核心信息漏译直接降档。');
   return R;
 }
-let sheetRows=demoRows(),sheetSel=0;
+let sheetRows=[blankSheetRow()],sheetSel=0;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fullScore(){const el=document.querySelector('[data-panel="1"] .input.num');return Math.max(0,parseFloat(el&&el.value)||0);}
 function rowScore(r){return parseFloat(r.per)||0;}
 function sheetSum(){return sheetRows.reduce((a,r)=>a+rowScore(r),0);}
 function sheetValid(){
-  if(!sheetRows.length||sheetSum()!==fullScore())return false;
+  const fs=fullScore();
+  if(!sheetRows.length||fs<=0||sheetSum()!==fs)return false;
   return sheetRows.every(r=>r.qtype&&r.part.trim()&&r.qno.trim()&&rowScore(r)>0);
 }
+const CELL_PH={part:'Part 1',qno:'1',answer:'如 A · 主观题留空',per:'10',stem:'题干（可选）',rubric:'评分要点（可选）'};
 function cell(i,k,r){
   const a=`data-r="${i}" data-k="${k}"`;
   if(k==='qtype'){
     const ops=Object.keys(QTYPE).map(t=>`<option value="${t}"${t===r.qtype?' selected':''}>${QTYPE[t]}</option>`).join('');
     return `<td class="cell"><select ${a}>${ops}</select></td>`;
   }
-  if(k==='stem'||k==='rubric')return `<td class="cell"><textarea ${a} spellcheck="false">${esc(r[k])}</textarea></td>`;
-  return `<td class="cell"><input ${a} value="${esc(r[k])}"></td>`;
+  const ph=` placeholder="${esc(CELL_PH[k]||'')}"`;
+  if(k==='stem'||k==='rubric')return `<td class="cell"><textarea ${a}${ph} spellcheck="false">${esc(r[k])}</textarea></td>`;
+  return `<td class="cell"><input ${a} value="${esc(r[k])}"${ph}></td>`;
 }
 function renderFoot(){
-  const sum=sheetSum(),fs=fullScore(),ok=sum===fs&&sheetRows.length>0;
-  document.getElementById('sheetFoot').innerHTML=`<tr><td class="rownum"></td><td colspan="4">合计（Σ 单题分 / 满分）</td><td class="sheet-total${ok?'':' err'}" style="text-align:center">${sum} / ${fs}</td><td colspan="3">${ok?'✓ 与满分一致，可进入下一步':'✗ 差额 '+(fs-sum)+' 分，请核对单题分或满分'}</td></tr>`;
+  const sum=sheetSum(),fs=fullScore(),ok=fs>0&&sum===fs&&sheetRows.length>0;
+  const verdict=ok?'✓ 与满分一致，可进入下一步':(fs<=0?'✗ 请先在第 1 步填写满分':'✗ 差额 '+(fs-sum)+' 分，请核对单题分或满分');
+  document.getElementById('sheetFoot').innerHTML=`<tr><td class="rownum"></td><td colspan="4">合计（Σ 单题分 / 满分）</td><td class="sheet-total${ok?'':' err'}" style="text-align:center">${sum} / ${fs}</td><td colspan="3">${verdict}</td></tr>`;
   document.getElementById('sheetStatus').innerHTML=`共 <b>${sheetRows.length}</b> 题 · Σ <b>${sum}</b> 分 / 满分 <b>${fs}</b> 分 · 当前第 <b>${sheetSel+1}</b> 行`;
 }
 function sheetSyncNav(){
@@ -3749,10 +3706,9 @@ const SC_EXAMS={
 };
 /* 单一答题卡模板：本场考试使用同一张答题卡模板，所有题目在该卡上判分 */
 let scItems=[];
-let scStep=1;
 let scGroupNo=0; // 归并套装编号
 
-/* ---- 加载已有阅卷工作到下拉框（对接后端 API） ---- */
+/* ---- 加载已有考试场次到下拉框（对接后端 API） ---- */
 async function loadScExamDropdown(selectedName=''){
   const sel=document.getElementById('scExam');
   if(!sel)return;
@@ -3774,7 +3730,7 @@ async function loadScExamDropdown(selectedName=''){
   } catch(e) {
     console.warn('Failed to load exams for scan', e);
   }
-  sel.innerHTML='<option value="">— 请选择已有阅卷工作 —</option>'+items.map(it=>`<option value="${it.id}">${esc(it.name)} (${esc(it.cls)} · ${esc(it.sub)}${it.by?' · 创建人 '+esc(it.by):''})</option>`).join('');
+  sel.innerHTML='<option value="">— 请选择已有考试场次 —</option>'+items.map(it=>`<option value="${it.id}">${esc(it.name)} (${esc(it.cls)} · ${esc(it.sub)}${it.by?' · 创建人 '+esc(it.by):''})</option>`).join('');
   // 恢复上次选中的考试
   if(prevId && items.some(it => String(it.id)===String(prevId))){
     sel.value=String(prevId);
@@ -3786,15 +3742,16 @@ async function loadScExamDropdown(selectedName=''){
 }
 
 async function onScExamChange(examId){
-  const info=document.getElementById('scExamInfo');
-  if(!examId){info.textContent='请先选择或创建一个阅卷工作';return;}
+  const sel=document.getElementById('scExam');
+  if(!sel)return;
+  if(!examId){sel.title='';return;}
   try {
     const res = await apiClient.get(`/api/exams/${examId}`);
     const exam = res.exam;
     const questions = res.questions || [];
-    info.innerHTML='题目 '+questions.length+' 大题 · 满分 '+exam.full_score+' · 名单 '+exam.grade_class+' · 状态 '+exam.status;
+    sel.title='题目 '+questions.length+' 大题 · 满分 '+exam.full_score+' · 状态 '+exam.status;
   } catch(e) {
-    info.textContent='已关联阅卷工作：'+examId;
+    sel.title='已关联考试场次：'+examId;
   }
 }
 
@@ -3803,26 +3760,22 @@ var currentScMode=null;
 
 function setScMode(m){
   currentScMode=m;
-  const cardS=document.getElementById('scCardSingle');
-  const cardM=document.getElementById('scCardMulti');
-  if(cardS&&cardM){
-    cardS.style.borderColor=m==='single'?'var(--brand)':'var(--line)';
-    cardS.style.background=m==='single'?'var(--brand-50)':'var(--card)';
-    cardM.style.borderColor=m==='multi_first'?'var(--brand)':'var(--line)';
-    cardM.style.background=m==='multi_first'?'var(--brand-50)':'var(--card)';
-  }
-  const modeNow=document.getElementById('scModeNow');
-  if(modeNow){
-    modeNow.textContent=m==='single'?'批量扫描（每张答题卡均含学生信息）':(m==='multi_first'?'单套归并扫描（仅首张答题卡含学生信息，多卡套装归并）':'请先选择一种扫描模式');
-  }
-  scModeInfo();
+  const s=document.getElementById('scCardSingle'),mu=document.getElementById('scCardMulti');
+  if(s)s.classList.toggle('on',m==='single');
+  if(mu)mu.classList.toggle('on',m==='multi_first');
+  renderMultiTplSelectors();
 }
 
 async function renderMultiTplSelectors(){
   const box=document.getElementById('scMultiTplBox');
-  const perSetField=document.getElementById('scPerSetField');
-  const tplHint=document.getElementById('scTplTitleHint');
+  const perSet=document.getElementById('scPerSet');
   if(!box)return;
+  /* 未选扫描模式时不预设任何模板组合 */
+  if(!currentScMode){
+    if(perSet)perSet.style.display='none';
+    box.innerHTML='';
+    return;
+  }
 
   /* 动态从后端拉取真实模板列表，替代硬编码 */
   let tpls=[];
@@ -3833,30 +3786,22 @@ async function renderMultiTplSelectors(){
   if (!tpls.length) tpls=['高三英语标准答题卡 A4','客观题涂卡 A4','阅读+翻译答题卡 A4','作文方格纸 A4','翻译答题纸 A4','数学解答题答题纸 A4'];
 
   if(currentScMode==='single'){
-    if(perSetField)perSetField.style.display='none';
-    if(tplHint)tplHint.textContent='（当前为批量扫描模式：单卡单模板）';
-    box.innerHTML=`<div class="row" style="align-items:center;gap:10px">
-      <span class="small" style="width:90px">答题卡模板：</span>
-      <select class="input" id="scTemplate_1" style="flex:1">
+    if(perSet)perSet.style.display='none';
+    box.innerHTML=`<span class="small" style="flex:none">答题卡模板</span>
+      <select class="input" id="scTemplate_1" style="flex:1 1 10rem;max-width:16rem">
         ${tpls.map(t=>`<option>${t}</option>`).join('')}
-      </select>
-      <span class="small muted">（每张卡均含学号信息）</span>
-    </div>`;
+      </select>`;
   } else {
-    if(perSetField)perSetField.style.display='block';
-    if(tplHint)tplHint.textContent='（当前为单套归并模式：按页序配置多套模板）';
-    const perSetEl=document.getElementById('scPerSet');
-    const count=Math.max(1, +(perSetEl?perSetEl.value:2)||2);
-    let html='';
+    if(perSet)perSet.style.display='';
+    const count=Math.max(1, +(perSet?perSet.value:2)||2);
+    let html='<span class="small" style="flex:none">各页模板</span>';
     for(let i=1;i<=count;i++){
-      const roleLabel=(i===1)?'第 1 页 · 主卡（含学号区）':`第 ${i} 页 · 副卡（无学号·自动挂载）`;
+      const roleLabel=(i===1)?'第 1 页·主卡':`第 ${i} 页·副卡`;
       const defaultTpl=tpls[(i-1)%tpls.length];
-      html+=`<div class="row" style="align-items:center;gap:10px">
-        <span class="small" style="width:170px">${roleLabel}：</span>
-        <select class="input sc-tpl-page" data-page="${i}" style="flex:1">
+      html+=`<span class="small muted" style="flex:none">${roleLabel}</span>
+        <select class="input sc-tpl-page" data-page="${i}" style="flex:1 1 9rem;max-width:12rem">
           ${tpls.map(t=>`<option${t===defaultTpl?' selected':''}>${t}</option>`).join('')}
-        </select>
-      </div>`;
+        </select>`;
     }
     box.innerHTML=html;
   }
@@ -3864,29 +3809,10 @@ async function renderMultiTplSelectors(){
 
 function resetScMode(){
   currentScMode=null;
-  const cardS=document.getElementById('scCardSingle');
-  const cardM=document.getElementById('scCardMulti');
-  if(cardS){cardS.style.borderColor='var(--line)';cardS.style.background='var(--card)';}
-  if(cardM){cardM.style.borderColor='var(--line)';cardM.style.background='var(--card)';}
-  const modeNow=document.getElementById('scModeNow');
-  if(modeNow){modeNow.textContent='请先选择一种扫描模式';}
-  const tip=document.getElementById('scTemplateInfo');
-  if(tip){tip.textContent='请在上方选择一种扫描模式后，此处将显示对应说明。';}
-  const box=document.getElementById('scMultiTplBox');
-  if(box){box.innerHTML='<div class="small muted" style="padding:8px 0">请先选择扫描模式</div>';}
-}
-
-function scModeInfo(){
-  // 先调用渲染函数（异步拉取模板），再更新说明文本
+  const s=document.getElementById('scCardSingle'),mu=document.getElementById('scCardMulti');
+  if(s)s.classList.remove('on');
+  if(mu)mu.classList.remove('on');
   renderMultiTplSelectors();
-  const tip=document.getElementById('scTemplateInfo');
-  if(!tip) return;
-  if(currentScMode==='single'){
-    tip.textContent='批量扫描模式：每张答题卡均含学生学号信息，系统独立识别并建立单张考卷成绩。';
-  } else {
-    const count=document.getElementById('scPerSet')?document.getElementById('scPerSet').value:2;
-    tip.textContent=`单套归并模式：按扫描顺序每 ${count} 张/套自动归并至同一位学生。第 1 页识别学号，后续副卡分别按各自选定的不同模板切割与判分。`;
-  }
 }
 
 /* 辅助函数获取当前模板列表 */
@@ -3902,45 +3828,14 @@ function getSelectedTemplates(){
   }
 }
 
-/* ---- 步骤条（3 步） ---- */
-scStep=1;
-function scRenderStep(){
-  document.querySelectorAll('#scSteps .step').forEach(s=>{
-    const n=+s.dataset.step;
-    s.classList.toggle('on',n===scStep);
-    s.classList.toggle('done',n<scStep);
-  });
-  document.querySelectorAll('#scr-scan .step-panel').forEach(p=>p.style.display=+p.dataset.panel===scStep?'block':'none');
-}
-document.querySelectorAll('#scSteps .step').forEach(s=>s.addEventListener('click',()=>{
-  const n=+s.dataset.step;
-  scStep=n;scRenderStep();
-}));
-document.getElementById('scStep1Next').addEventListener('click',async ()=>{
-  if(!currentScMode){
-    toast('请先选择一种扫描模式');
-    return;
-  }
-  scStep=2;scRenderStep();
-});
-document.getElementById('scStep2Next').addEventListener('click',()=>{
-  const sel=document.getElementById('scExam');
-  if(!sel.value){
-    toast('请先选择一个阅卷工作');
-    return;
-  }
-  scStep=3;scRenderStep();
-});
-document.getElementById('scStep2Back').addEventListener('click',()=>{scStep=1;scRenderStep();});
-document.getElementById('scStep3Back').addEventListener('click',()=>{scStep=2;scRenderStep();});
-
+/* ---- 单页采集：考试工作 / 扫描模式 / 模板 同屏可见，采集时才校验必填 ---- */
 document.getElementById('scExam').addEventListener('change',e=>{scSessionId=null;onScExamChange(e.target.value);});
-document.getElementById('scPerSet').addEventListener('change',()=>{scModeInfo();});
+document.getElementById('scPerSet').addEventListener('change',()=>{renderMultiTplSelectors();});
 
 /* 初始化加载已有工作，不默认选中扫描模式 */
 loadScExamDropdown();
 resetScMode();
-/* ---- 第 3 步：上传/扫描 + 异步处理 ---- */
+/* ---- 上传/扫描 + 异步处理 ---- */
 const SC_STAGES=['图像增强','透视矫正','模板切割','AI 识别','对比判分'];
 function scStageLabel(i){return SC_STAGES[i]||'完成';}
 function scNewTime(){const d=new Date();const p=x=>String(x).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())+' 采集';}
@@ -4062,7 +3957,7 @@ async function scCutByTemplate(dataUrl,template,binarUrl){
 let scSessionId=null; // 本批次扫描会话
 async function scAdd(files){
   const examId = document.getElementById('scExam').value;
-  if (!examId) { toast('请先选择考试项目'); return; }
+  if (!examId) { toast('请先选择考试场次'); return; }
   if(!currentScMode){ toast('请先选择扫描模式'); return; }
 
   let session;
@@ -4151,6 +4046,8 @@ async function scProcess(it,file,template){
     // 按模板切割 + 同 part+qno 合并
     const crops=await scCutByTemplate(dataUrl,template,it.prepBinar);
     if(!crops.length) throw new Error('模板没有可判分的答题区域');
+    const stuCrop=crops.find(c=>c.type==='student');
+    it.stuImg=stuCrop?stuCrop.image:null;
     it.pct=46;it.stage=2;scRenderRow(it);await scPause(120);
 
     // 保存切图
@@ -4184,29 +4081,24 @@ async function scProcess(it,file,template){
   }
   scCheckAllDone();
 }
-function scPctColor(st){return st==='done'?'var(--ok)':st==='error'?'var(--err)':st==='running'?'var(--warn)':'var(--faint)';}
+function scBoxCls(it){return it.state==='done'?'ok':(it.state==='error'?'err':(it.state==='running'?'run':'wait'));}
+function scBoxState(it){return it.state==='done'?'✓':(it.state==='error'?'✗':(it.state==='running'?Math.round(it.pct)+'%':'待'));}
+function scBoxTitle(it){
+  if(it.state==='done'){
+    const stu=it.studentInfo&&it.studentInfo.student_no?(' · '+it.studentInfo.student_no):'';
+    const fix=[it.prepPerspective?'透视拉正':'',it.prepAngle?('倾'+it.prepAngle.toFixed(1)+'°'):'',it.prepTrim?'去黑边':'',it.prepReg?(it.prepRegistered?('配准'+Math.round(it.prepReg.score*100)+'%'):'配准不足'):''].filter(Boolean).join('·');
+    return '#'+it.id+' '+it.file+' · 判分完成 '+it.total+' / '+it.full+stu+' · '+(it.simulated?'模拟识别':it.engine)+(fix?(' · '+fix):'');
+  }
+  if(it.state==='error')return '#'+it.id+' '+it.file+' · 处理失败: '+it.error;
+  if(it.state==='running')return '#'+it.id+' '+it.file+' · '+scStageLabel(it.stage)+' '+Math.round(it.pct)+'%'+(it.aiStart?(' · 已等待 '+Math.max(0,Math.round((Date.now()-it.aiStart)/1000))+' 秒（识别较慢，请勿关闭页面）'):'');
+  return '#'+it.id+' '+it.file+' · 排队中';
+}
 function scRenderRow(it){
-  const tr=document.querySelector(`#scQueue [data-scid="${it.id}"]`);if(!tr)return;
-  const bar=tr.querySelector('.sc-prog i'),lbl=tr.querySelector('.sc-prog-label'),st=tr.querySelector('.sc-state');
-  if(bar){bar.style.width=Math.min(100,it.pct)+'%';bar.className=it.state==='done'?'done':(it.state==='error'?'err':(it.pct>0?'mid':''));}
-  if(lbl){
-    if(it.state==='done'){
-      const stu=it.studentInfo&&it.studentInfo.student_no?(' · '+it.studentInfo.student_no):'';
-      const fix=[it.prepPerspective?'透视拉正':'',it.prepAngle?('倾'+it.prepAngle.toFixed(1)+'°'):'',it.prepTrim?'去黑边':'',it.prepReg?(it.prepRegistered?('配准'+Math.round(it.prepReg.score*100)+'%'):'配准不足'):''].filter(Boolean).join('·');
-      lbl.textContent='判分完成 · 得分 '+it.total+' / '+it.full+stu+' · '+(it.simulated?'模拟识别':it.engine)+(fix?(' · '+fix):'');
-    }
-    else if(it.state==='error') lbl.textContent='处理失败: '+it.error;
-    else if(it.state==='running'&&it.aiStart){
-      // AI 识别为长耗时同步请求（OCR 模型单次可达 30~50 秒），显示已等待秒数避免看起来像卡死
-      lbl.textContent='AI 识别中… 已等待 '+Math.max(0,Math.round((Date.now()-it.aiStart)/1000))+' 秒（识别较慢，请勿关闭页面）';
-    }
-    else lbl.textContent=scStageLabel(it.stage)+' '+Math.round(it.pct)+'%';
-    lbl.classList.toggle('done',it.state==='done');
-  }
-  if(st){
-    st.textContent=it.state==='done'?'已判分':(it.state==='error'?'失败':(it.state==='running'?scStageLabel(it.stage):'待处理'));
-    st.className='sc-state '+(it.state==='done'?'ok':(it.state==='error'?'err':(it.state==='running'?'run':'wait')));
-  }
+  const box=document.querySelector(`#scQueue [data-scid="${it.id}"]`);if(!box)return;
+  box.className='sc-box '+scBoxCls(it);
+  const st=box.querySelector('[data-state]');if(st)st.textContent=scBoxState(it);
+  const bar=box.querySelector('.sc-box-bar');if(bar)bar.style.width=(it.state==='done'||it.state==='error'?100:Math.min(100,it.pct))+'%';
+  box.title=scBoxTitle(it);
 }
 function scCheckAllDone(){
   const finished=scItems.filter(x=>x.state==='done'||x.state==='error');
@@ -4217,41 +4109,41 @@ function scCheckAllDone(){
   document.getElementById('scProgress').textContent= scItems.length
     ? ('已采集 '+scItems.length+' 张 · 已判分 '+scored.length+' 张 · 合计 '+sum+' 分')
     : '已采集 0 张';
-  if(all)scShowDone();
 }
 function scRenderQueue(){
   const box=document.getElementById('scQueue');
   document.getElementById('scCount').textContent=scItems.length+' 张';
   document.getElementById('scFinish').disabled=!(scItems.length&&scItems.every(x=>x.state==='done'));
-  if(!scItems.length){box.innerHTML='<div class="sc-empty">还没有采集到答题卡。<br>选好考试项目与卡模板后，上传或扫描即可在下方看到处理进度。</div>';}
-  else box.innerHTML='<table class="sc-table"><thead><tr>'
-    +'<th style="width:46px">编号</th><th style="width:56px">缩略图</th><th style="width:130px">文件名</th><th style="width:140px">扫描归并</th><th style="width:150px">所用模板</th><th style="width:130px">采集时间</th><th>处理进度</th><th style="width:65px">状态</th><th style="width:36px"></th>'
-    +'</tr></thead><tbody>'+scItems.map(it=>`<tr data-scid="${it.id}">
-      <td class="sc-tbl-idx">${String(it.id).padStart(2,'0')}</td>
-      <td><div class="sc-tbl-thumb" data-pred="${it.id}"></div></td>
-      <td class="sc-tbl-file" title="${esc(it.file)}">${esc(it.file)}</td>
-      <td><span class="badge">${esc(it.groupTag)}</span></td>
-      <td class="sm">${esc(it.card)}${it.mergedFrom?' <span class="small faint">合并'+it.mergedFrom+'区</span>':''}</td>
-      <td class="sc-tbl-time">${esc(it.time)}</td>
-      <td><div class="sc-prog"><i></i></div><div class="sc-prog-label">${it.state==='done'?'判分完成 · '+it.total+' 分':(it.state==='error'?'处理失败':(it.state==='running'?scStageLabel(it.stage)+'…':'排队中'))}</div></td>
-      <td><span class="sc-state ${it.state==='done'?'ok':(it.state==='error'?'err':(it.state==='running'?'run':'wait'))}" data-state>${it.state==='done'?'已判分':(it.state==='error'?'失败':(it.state==='running'?'处理中':'待处理'))}</span></td>
-      <td><button class="sc-del" data-scdelitem="${it.id}" title="移除">×</button></td>
-    </tr>`).join('')+'</tbody></table>';
+  if(!scItems.length){box.innerHTML='<div class="sc-empty">还没有采集到答题卡。<br>选好上方的考试场次与答题卡模板后，上传或扫描即可看到处理进度。</div>';}
+  else box.innerHTML='<div class="sc-grid">'+scItems.map(it=>
+    `<div class="sc-box ${scBoxCls(it)}" data-scid="${it.id}" data-pred="${it.id}" title="${esc(scBoxTitle(it))}">`
+    +`<span class="sc-box-no">${String(it.id).padStart(2,'0')}</span>`
+    +`<span data-state>${scBoxState(it)}</span>`
+    +`<i class="sc-box-bar" style="width:${it.state==='done'||it.state==='error'?100:Math.min(100,it.pct)}%"></i>`
+    +`<button class="sc-box-x" data-scdelitem="${it.id}" title="移除">×</button></div>`).join('')+'</div>';
   document.getElementById('scProgress').textContent= scItems.length ? ('已采集 '+scItems.length+' 张') : '已采集 0 张';
 }
-/* 鼠标悬停缩略图 → 跟随显示切割后答题区 */
+/* 鼠标悬停队列方框 → 跟随显示切片后的学生信息切片 */
 const scPred=document.getElementById('scPred');
 document.addEventListener('mouseover',e=>{
   const t=e.target.closest('[data-pred]');
   if(!t||!document.getElementById('scr-scan').classList.contains('on'))return;
   const it=scItems.find(x=>String(x.id)===t.dataset.pred);if(!it)return;
-  scPred.querySelector('#scPredTitle').textContent=it.file+' · 切割后答题区';
-  scPred.querySelector('#scPredGrids').innerHTML=
-    ['单项选择 · OMR 涂卡区','词汇填空 · 答题区','阅读简答 · 答题区','书面表达 · 作文区'].map(g=>
-      `<div class="sc-pred-grid"><svg viewBox="0 0 120 150"><rect x="6" y="6" width="108" height="138" rx="3" fill="#fffdf7"/><rect x="10" y="10" width="100" height="8" fill="#e9edf3"/><rect x="10" y="26" width="100" height="26" fill="rgba(36,86,230,.10)" stroke="#2456e6" stroke-dasharray="3 2"/><rect x="10" y="60" width="100" height="22" fill="rgba(36,86,230,.10)" stroke="#2456e6" stroke-dasharray="3 2"/><rect x="10" y="90" width="100" height="46" fill="rgba(245,158,11,.14)" stroke="#f59e0b" stroke-dasharray="3 2"/></svg><span>${g}</span></div>`).join('');
-  scPred.querySelector('#scPredNote').textContent= it.state==='done'?'切割完成，已按答题卡模板提取答题区，AI 已识别题号与答案并打分。':'正在按模板切割，完成后将展示各答题区。';
+  scPred.querySelector('#scPredTitle').textContent=it.file+' · 学生信息切片';
+  if(it.stuImg){
+    scPred.querySelector('#scPredGrids').innerHTML='<div class="sc-pred-imgwrap"><img src="'+it.stuImg+'" alt="学生信息切片"></div>';
+  }else{
+    scPred.querySelector('#scPredGrids').innerHTML='<div class="sc-pred-none">'+(
+      it.state==='error'?'该卡处理失败，无切片。':
+      (it.state==='done'?'该卡模板未配置学生信息区域。':'正在预处理与切割，完成后显示学生信息切片…')
+    )+'</div>';
+  }
+  const si=it.studentInfo;
+  scPred.querySelector('#scPredNote').textContent= si&&(si.student_no||si.name)
+    ? ('识别结果：学号 '+(si.student_no||'—')+' · 姓名 '+(si.name||'—')+(si.school_class||si.class_name?(' · '+(si.school_class||si.class_name)):''))
+    : (it.state==='done'?'已切割判分，但未识别到学号姓名。':(it.state==='error'?'处理失败：'+(it.error||'未知原因'):'排队 / 处理中，识别完成后显示学号姓名。'));
   scPred.style.display='block';
-  const move=ev=>{const pad=16;let x=ev.clientX+pad,y=ev.clientY+pad;if(x+370>innerWidth)x=ev.clientX-370-pad;if(y+260>innerHeight)y=ev.clientY-260-pad;scPred.style.left=x+'px';scPred.style.top=y+'px';};
+  const move=ev=>{const pad=16;let x=ev.clientX+pad,y=ev.clientY+pad;if(x+400>innerWidth)x=ev.clientX-400-pad;if(y+300>innerHeight)y=ev.clientY-300-pad;scPred.style.left=x+'px';scPred.style.top=y+'px';};
   move(e);scPred.onmousemove=move;
 });
 document.addEventListener('mouseout',e=>{if(e.target.closest('[data-pred]')){scPred.style.display='none';scPred.onmousemove=null;}});
@@ -4387,8 +4279,8 @@ function camFlash(){ const f=document.getElementById('camFlash'); if(!f)return; 
 function camName(){ Cam.seq++; return '高拍仪_'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'_'+String(Cam.seq).padStart(3,'0')+'.jpg'; }
 function camNeedScan(){
   const examSel=document.getElementById('scExam');
-  if(!examSel||!examSel.value){ toast('请先在「扫描答题卡」选择阅卷工作'); go('scan'); return false; }
-  if(!currentScMode){ toast('请先在第 1 步选择扫描模式'); go('scan'); return false; }
+  if(!examSel||!examSel.value){ toast('请先在「扫描答题卡」选择考试场次'); go('scan'); return false; }
+  if(!currentScMode){ toast('请先选择扫描模式'); go('scan'); return false; }
   return true;
 }
 function camOpen(){ const m=document.getElementById('camModal'); if(!m)return; m.classList.add('on'); camRenderPanel(); if(!Cam.live) camConnect(); }
@@ -4469,49 +4361,7 @@ if(setCamConnectBtn){
 camRenderAll();
 document.getElementById('scClear').addEventListener('click',()=>{scItems=[];scSessionId=null;scPred.style.display='none';scRenderQueue();toast('已清空处理队列');});
 
-/* 完成弹窗 */
-function scShowDone(){
-  const scored=scItems.filter(x=>x.state==='done');
-  const done=scored.length;
-  const examSel=document.getElementById('scExam');
-  const examName=examSel.selectedOptions&&examSel.selectedOptions[0]?examSel.selectedOptions[0].text:'未命名考试';
-  const mode=currentScMode;
-  const tplList=scItems.map(x=>x.card).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');
-  const modeText=(mode==='single')?'批量扫描（单卡单模板）':'单套归并（'+tplList.split(' · ').length+' 页/套）';
-  const sum=scored.reduce((a,b)=>a+(+b.total||0),0);
-  const full=scored.length?scored[0].full:0;
-  let detail='';
-  if(scored.length&&scored[0].items){
-    detail=scored[0].items.slice(0,8).map(x=>
-      '<span>'+esc((x.part||'')+' / '+(x.q_no||''))+'</span><b>'+
-      (x.correct===true?'✓ 正确':(x.correct===false?'✗ 错误 '+String(x.student_answer||''):x.score+' 分'))+
-      ' ('+x.score+'/'+x.full+')</b>').join('');
-  }
-  // 学生信息（取第一张已识别到的）
-  const withStu=scored.find(x=>x.studentInfo&&x.studentInfo.student_no);
-  let stuHtml='';
-  if(withStu){
-    const s=withStu.studentInfo;
-    stuHtml='<span>识别学生</span><b>'+esc(s.name||'未识别姓名')
-      +' · '+esc(s.student_no||'无学号')+(s.bound?' <em style="font-style:normal;color:var(--ok)">已入库</em>':'')+'</b>'
-      +'<span>学校班级</span><b>'+esc(s.school_class||s.class_name||s.school||'-')+'</b>';
-  }
-  document.getElementById('scDoneKv').innerHTML=
-    '<span>考试项目</span><b>'+esc(examName)+'</b>'
-    +'<span>答题卡模板</span><b>'+esc(tplList)+'</b>'
-    +'<span>扫描模式</span><b>'+esc(modeText)+'</b>'
-    +'<span>处理页数</span><b>'+done+' / '+scItems.length+' 张</b>'
-    +stuHtml
-    +'<span>识别引擎</span><b>'+esc(scored[0]?(scored[0].simulated?'模拟识别（测试Key）':(scored[0].engine||'多模态')):'-')+'</b>'
-    +'<span>判分结果</span><b>合计 '+sum+' / '+(full*done)+' 分</b>'
-    +detail;
-  document.getElementById('scDone').classList.add('on');
-}
-document.getElementById('scDoneClose').addEventListener('click',()=>document.getElementById('scDone').classList.remove('on'));
-document.getElementById('scDoneGo').addEventListener('click',()=>{document.getElementById('scDone').classList.remove('on');toast('进入考卷阅卷环节');go('grade');});
-document.getElementById('scFinish').addEventListener('click',()=>{toast('进入考卷阅卷环节');go('grade');});
-
-scRenderStep();
+document.getElementById('scFinish').addEventListener('click',()=>{toast('进入教师复核环节');go('grade');});
 </script>
 </body>
 </html>
