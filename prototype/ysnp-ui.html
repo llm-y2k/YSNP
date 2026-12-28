@@ -250,12 +250,6 @@ td.num,th.num{text-align:right}
 .nav a.on::before{content:"";position:absolute;left:-.3125rem;top:50%;transform:translateY(-50%);width:.25rem;height:1.5rem;border-radius:0 .25rem .25rem 0;background:var(--brand)}
 .nav svg{width:1.25rem;height:1.25rem;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .nav a.on svg{stroke-width:2}
-.nav .tag{
-  margin-left:auto;font-size:var(--t-micro);min-width:1.5rem;height:1.375rem;padding:0 .4375rem;
-  border-radius:999px;background:#e5ebf4;color:var(--muted);font-weight:700;
-  display:inline-flex;align-items:center;justify-content:center;
-}
-.nav a.on .tag{background:#fff;color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand-100)}
 .side .foot{
   margin-top:auto;padding:.875rem;border-radius:var(--r2);
   background:linear-gradient(180deg,#f4f8ff,#eef3fd);border:1px solid var(--brand-100);
@@ -423,7 +417,7 @@ td.num,th.num{text-align:right}
 /* ---------- 13. 教师复核 ---------- */
 .rv-strip{display:flex;gap:.5rem;overflow-x:auto;padding:.25rem .25rem .5rem;flex-wrap:wrap;max-height:none}
 .rv-sheet{
-  flex:0 0 auto;display:inline-flex;align-items:center;gap:.4375rem;
+  position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:.4375rem;
   border:1px solid var(--line);border-radius:999px;padding:.3125rem .75rem;cursor:pointer;
   background:#fff;transition:border-color .15s,background .15s,box-shadow .15s;max-width:13rem;min-height:2.125rem;
 }
@@ -435,18 +429,26 @@ td.num,th.num{text-align:right}
 .rv-sheet.s-err .rv-dot{background:var(--err)}
 .rv-sheet-name{font-size:var(--t-sm);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:6rem}
 .rv-sheet-meta{font-size:var(--t-micro);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-.rv-stu-head{display:grid;grid-template-columns:minmax(19rem,42%) minmax(0,1fr);gap:var(--s5);padding:var(--s5);align-items:start}
+.rv-del{
+  position:absolute;top:-.4375rem;right:-.3125rem;width:1.125rem;height:1.125rem;padding:0;
+  border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--muted);
+  font-size:.8125rem;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;
+}
+.rv-sheet:hover .rv-del{display:inline-flex}
+.rv-del:hover{border-color:var(--err);color:var(--err);background:var(--err-50,#fef2f2)}
+.rv-stu-head{padding:var(--s5)}
 .rv-stu-img{background:#eaeef5;border:1px solid var(--line);border-radius:var(--r2);padding:var(--s3);text-align:center;display:flex;flex-direction:column;align-items:center}
 .rv-stu-img img{max-width:100%;max-height:19rem;border-radius:.375rem;box-shadow:0 8px 20px -12px rgba(13,21,38,.6)}
 .rv-img-label{font-size:var(--t-sm);color:var(--muted);text-align:left;margin-bottom:.4375rem;font-weight:650;align-self:stretch}
 .rv-img-label .small{font-weight:400}
-.rv-stu-info{min-width:0}
+.rv-stu-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem .875rem;margin-top:.5rem;font-size:var(--t-sm)}
+.rv-stu-meta .mi{display:inline-flex;align-items:baseline;gap:.3125rem}
+.rv-stu-meta .mi i{font-style:normal;color:var(--muted);font-size:var(--t-micro)}
+.rv-stu-meta .mi b{font-weight:650}
+.rv-stu-meta .rv-stu-in{font:inherit;font-weight:650;color:var(--ink);border:1px solid var(--line);border-radius:.375rem;padding:.125rem .375rem;background:#fff;min-width:0}
+.rv-stu-meta .rv-stu-in:focus{border-color:var(--brand);outline:none}
+.rv-stu-meta #rvStuSave{min-height:0;padding:.1875rem .625rem;font-size:var(--t-sm);border-radius:.375rem}
 .rv-exam-sel{width:20rem;min-height:2.5rem;padding:.375rem 2.25rem .375rem .75rem;font-size:var(--t-base)}
-.rv-kv-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--t-sm)}
-.rv-kv-tbl th,.rv-kv-tbl td{border:1px solid var(--line2);padding:.4375rem .625rem;vertical-align:top;text-align:left;position:static}
-.rv-kv-tbl th{width:6.5rem;background:var(--line3);color:var(--muted);font-weight:650;font-size:var(--t-sm);white-space:nowrap}
-.rv-kv-tbl td{background:#fff;font-weight:600;word-break:break-word}
-.rv-kv-tbl td.raw{font-weight:400;white-space:pre-wrap;line-height:1.7;font-size:var(--t-sm)}
 .rv-recog-raw{margin-top:var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--line3);padding:.625rem .75rem}
 .rv-recog-title{font-size:var(--t-micro);color:var(--muted);font-weight:650;margin-bottom:.25rem;letter-spacing:.02em}
 .rv-recog-raw pre{margin:0;font-family:inherit;font-size:var(--t-sm);line-height:1.65;color:var(--ink2);white-space:pre-wrap;word-break:break-word;max-height:8rem;overflow:auto}
@@ -519,9 +521,8 @@ td.num,th.num{text-align:right}
 .rv-subj-tbl .rv-score-input{width:3.5rem;min-height:2rem;text-align:center;border:1px solid var(--brand-100);border-radius:.4375rem;font-weight:700;color:var(--brand-ink);font-size:var(--t-sm);background:var(--brand-50)}
 
 /* 切片悬浮放大图 */
-.rv-zoom{position:fixed;z-index:9999;display:none;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:var(--r2);box-shadow:0 18px 48px -14px rgba(13,21,38,.7);padding:.4375rem;max-width:min(52vw,42rem);max-height:78vh}
-.rv-zoom img{display:block;max-width:min(50vw,40rem);max-height:76vh;border-radius:.375rem}
-.rv-crop-img[data-zoom]{cursor:zoom-in}
+.rv-zoom{position:fixed;z-index:9999;display:none;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:var(--r2);box-shadow:0 18px 48px -14px rgba(13,21,38,.7);padding:.4375rem;max-width:94vw;max-height:94vh}
+.rv-zoom img{display:block;max-width:92vw;max-height:90vh;border-radius:.375rem}
 .rv-stu-img img[data-zoom]{cursor:zoom-in}
 
 .grade{display:grid;grid-template-columns:14rem minmax(0,1fr) 22rem;gap:var(--s4);align-items:start}
@@ -616,6 +617,10 @@ td.num,th.num{text-align:right}
 .sc-box-x{position:absolute;top:0;right:0;width:1.125rem;height:1.125rem;border:0;border-radius:0 0 0 .4375rem;background:rgba(255,255,255,.92);color:var(--faint);font-size:.6875rem;line-height:1;cursor:pointer;display:none}
 .sc-box:hover .sc-box-x{display:block}
 .sc-box-x:hover{color:var(--err)}
+/* 识别失败的队列行悬停显示重试按钮 */
+.sc-box-retry{position:absolute;top:0;right:1.125rem;width:1.125rem;height:1.125rem;border:0;border-radius:0;background:rgba(255,255,255,.92);color:var(--faint);font-size:.75rem;line-height:1;cursor:pointer;display:none}
+.sc-box.err:hover .sc-box-retry{display:block}
+.sc-box-retry:hover{color:var(--ok)}
 .sc-pred{position:fixed;z-index:60;display:none;width:24rem;background:#fff;border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--sh-3);padding:var(--s4);pointer-events:none}
 .sc-pred-title{font-size:var(--t-base);font-weight:650;color:var(--ink);margin-bottom:var(--s3)}
 .sc-pred-grids{display:block}
@@ -637,8 +642,15 @@ button.badge.off{background:var(--line3);color:var(--muted);box-shadow:inset 0 0
 .cam-head .t{font-size:var(--t-lg);font-weight:650}
 .cam-head .sub{font-size:var(--t-micro);color:var(--muted);margin-top:.25rem}
 .cam-body{padding:var(--s5);overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) 17.5rem;gap:var(--s5)}
-.cam-view{position:relative;background:#0b1220;border-radius:var(--r2);aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.cam-top{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem .875rem}
+.cam-top .cam-field{flex-direction:row;align-items:center;gap:.5rem}
+.cam-top .cam-field label{flex:0 0 auto;white-space:nowrap}
+.cam-top select{flex:1;min-width:0;padding:.375rem 1.75rem .375rem .5rem;font-size:var(--t-sm)}
+.cam-view{position:relative;background:#0b1220;border-radius:var(--r2);height:clamp(17rem,46vh,25rem);display:grid;place-items:center;overflow:hidden}
 .cam-view video{width:100%;height:100%;object-fit:contain;display:block}
+.cam-view canvas#camQuadOv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+.cam-quad-hint{position:absolute;left:.625rem;bottom:.625rem;background:rgba(11,18,32,.72);color:#cfe0ff;font-size:var(--t-micro);padding:.1875rem .5rem;border-radius:.25rem;display:none}
+.cam-quad-hint.on{display:block}
 .cam-view .cam-empty{position:absolute;inset:0;display:grid;place-items:center;color:#9fb0c9;font-size:var(--t-sm);text-align:center;padding:var(--s5);line-height:1.7}
 .cam-live{position:absolute;left:.625rem;top:.625rem;background:rgba(11,18,32,.72);color:#fff;font-size:var(--t-micro);padding:.1875rem .5rem;border-radius:.25rem}
 .cam-shot{position:absolute;right:.625rem;top:.625rem;background:rgba(11,18,32,.72);color:#fff;font-size:var(--t-micro);padding:.1875rem .5rem;border-radius:.25rem}
@@ -655,10 +667,38 @@ button.badge.off{background:var(--line3);color:var(--muted);box-shadow:inset 0 0
 @media (max-width:56rem){
   .cam-card{max-height:94dvh}
   .cam-body{grid-template-columns:minmax(0,1fr);padding:var(--s4)}
+  .cam-top{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:44rem){
   .cam-thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* ---------- 高拍仪调试面板 ---------- */
+.camdbg{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:var(--s4);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4);margin-top:var(--s3)}
+.camdbg[hidden]{display:none}
+.camdbg-col{min-width:0}
+.camdbg-h{font-size:var(--t-micro);color:var(--muted);font-weight:650;margin:0 0 .375rem}
+.camdbg video{width:100%;aspect-ratio:4/3;object-fit:contain;background:#0b1220;border-radius:.375rem;display:block}
+.camdbg .dr{display:flex;align-items:center;gap:.5rem;margin:3px 0;font-size:var(--t-micro)}
+.camdbg .dr label{flex:0 0 4.75rem;color:var(--muted)}
+.camdbg .dr input[type=range]{flex:1;min-width:0;accent-color:var(--blue,#2456e6)}
+.camdbg .dr output{flex:0 0 3.5rem;text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
+.camdbg .dr select{background:#fff;border:1px solid var(--line);border-radius:.3125rem;padding:2px 4px;font:inherit;color:var(--ink)}
+.camdbg .dr.off{display:none}
+.camdbg-empty{font-size:var(--t-micro);color:var(--faint);padding:var(--s3) 0}
+.camdbg .tgl{font-size:var(--t-micro)}
+.camdbg-prev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.375rem;margin-top:.375rem}
+.camdbg-prev img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:.25rem;display:none;cursor:zoom-in}
+.camdbg-stat{font-size:var(--t-micro);color:var(--muted);margin-top:.25rem;min-height:1.2em}
+.dbg-zoom{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;background:rgba(11,18,32,.94)}
+.dbg-zoom.on{display:flex}
+.dbg-zoom-bar{display:flex;align-items:center;gap:var(--s3);padding:.5rem var(--s4);color:#e8eaed;font-size:var(--t-sm)}
+.dbg-zoom-bar button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:.3125rem;padding:.25rem .75rem;cursor:pointer;font:inherit}
+.dbg-zoom-bar button:hover{background:rgba(255,255,255,.22)}
+.dbg-zoom-stage{flex:1;overflow:hidden;display:grid;place-items:center;cursor:grab}
+.dbg-zoom-stage.drag{cursor:grabbing}
+.dbg-zoom-stage img{max-width:96vw;max-height:calc(96vh - 3.5rem);user-select:none;-webkit-user-drag:none;transform-origin:center}
+@media (max-width:56rem){.camdbg{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- 17. 图表 ---------- */
 .bars{display:flex;align-items:flex-end;gap:var(--s3);height:11rem;padding-top:var(--s3)}
@@ -888,10 +928,6 @@ td[data-label="进度"]{width:9.5rem}
         <li><i>2</i><div><b>一次圈选，全场复用</b><br>识别失败时在样卷上画框圈选答题区，图像配准后批量套用到整叠试卷</div></li>
         <li><i>3</i><div><b>教师复核为最终结果</b><br>AI 只做预评分与逐句批注，低置信度题目自动标出，分数由教师确认</div></li>
       </ul>
-      <div class="lf">
-        <b>本地重计算 + 云端轻智能</b><br>
-        切图与 OMR 在内网完成，仅脱敏答题区图像与评分细则上云判分，整张原图不出内网。
-      </div>
     </div>
 
     <div class="login-form">
@@ -914,10 +950,10 @@ td[data-label="进度"]{width:9.5rem}
 <!-- ============ 2 工作台 ============ -->
 <section class="screen" id="scr-dash" data-nav="dash" data-title="工作台" data-crumb="YSNP / 工作台">
   <div class="grid4">
-    <div class="card kpi"><div class="k">待我复核</div><div class="v num">14<small>份</small></div><div class="d"><span class="badge warn">3 份低置信度</span></div></div>
-    <div class="card kpi"><div class="k">本次阅卷进度</div><div class="v num">62<small>%</small></div><div class="progress"><i style="width:62%"></i></div><div class="d">已判 31 / 50 份</div></div>
-    <div class="card kpi"><div class="k">本周批改份数</div><div class="v num">186<small>份</small></div><div class="d">较上周 <span style="color:var(--ok)">+24</span></div></div>
-    <div class="card kpi"><div class="k">AI 预评分采纳率</div><div class="v num">87<small>%</small></div><div class="d">平均节省 2.1 分钟/份</div></div>
+    <div class="card kpi"><div class="k">待我复核</div><div class="v num" id="kpiPending">—</div><div class="d"><span class="badge warn" id="kpiLowBadge">0 份低置信度</span></div></div>
+    <div class="card kpi"><div class="k">本次阅卷进度</div><div class="v num" id="kpiProgress">—</div><div class="progress"><i id="kpiProgressFill" style="width:0%"></i></div><div class="d" id="kpiProgressText">暂无进行中的考试</div></div>
+    <div class="card kpi"><div class="k">本周批改份数</div><div class="v num" id="kpiWeek">—</div><div class="d" id="kpiWeekDiff"></div></div>
+    <div class="card kpi"><div class="k">AI 预评分采纳率</div><div class="v num" id="kpiAdoptRate">—</div><div class="d" id="kpiAdoptText"></div></div>
   </div>
 
   <div class="split">
@@ -925,28 +961,8 @@ td[data-label="进度"]{width:9.5rem}
       <div class="card-h"><div><h3>进行中的考试场次</h3><div class="sub">点击进入复核工作台</div></div><button class="btn primary sm" data-go="wizard">+ 新建考试场次</button></div>
       <div class="tw"><table>
         <thead><tr><th>考试场次</th><th>班级</th><th class="num">份数</th><th>进度</th><th>状态</th><th></th></tr></thead>
-        <tbody>
-          <tr>
-            <td data-label="考试场次"><b>高三英语期中考试</b><div class="small muted">4 大题 · 满分 100 · 作文 40 分</div></td>
-            <td data-label="班级">高三(2)班</td><td class="num" data-label="份数">50</td>
-            <td data-label="进度"><div class="progress"><i style="width:62%"></i></div><div class="small muted num">31 / 50</div></td>
-            <td data-label="状态"><span class="badge warn">待复核 14</span></td>
-            <td class="num" data-label="操作"><button class="btn sm" data-go="grade">去复核</button></td>
-          </tr>
-          <tr>
-            <td data-label="考试场次"><b>高二数学单元测验</b><div class="small muted">3 大题 · 满分 100 · 全客观题</div></td>
-            <td data-label="班级">高二(5)班</td><td class="num" data-label="份数">46</td>
-            <td data-label="进度"><div class="progress ok"><i style="width:100%"></i></div><div class="small muted num">46 / 46</div></td>
-            <td data-label="状态"><span class="badge ok">已完成</span></td>
-            <td class="num" data-label="操作"><button class="btn sm" data-go="score">查看成绩</button></td>
-          </tr>
-          <tr>
-            <td data-label="考试场次"><b>高一语文作文专项</b><div class="small muted">1 大题 · 满分 60 · 多模态判分</div></td>
-            <td data-label="班级">高一(1)班</td><td class="num" data-label="份数">38</td>
-            <td data-label="进度"><div class="progress warn"><i style="width:18%"></i></div><div class="small muted num">7 / 38</div></td>
-            <td data-label="状态"><span class="badge">采集中</span></td>
-            <td class="num" data-label="操作"><button class="btn sm" data-go="grade">去复核</button></td>
-          </tr>
+        <tbody id="dashExamRows">
+          <tr><td colspan="6" class="small muted" style="padding:14px">加载中…</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -963,13 +979,9 @@ td[data-label="进度"]{width:9.5rem}
       </div>
 
       <div class="card">
-        <div class="card-h"><h3>待处理</h3><span class="badge err">3</span></div>
-        <div class="card-b col" style="gap:9px">
-          <div class="spread"><div><div style="font-weight:600">王浩然 等 3 份 · 作文题低置信度</div><div class="small muted">AI 预评分与细则偏差较大，需人工确认</div></div><button class="btn sm" data-go="grade">处理</button></div>
-          <div class="hr" style="margin:2px 0"></div>
-          <div class="spread"><div><div style="font-weight:600">2 份答题卡切图失败</div><div class="small muted">第 3 题答题区未定位，建议圈选模板</div></div><button class="btn sm" data-go="tpl">圈选</button></div>
-          <div class="hr" style="margin:2px 0"></div>
-          <div class="spread"><div><div style="font-weight:600">高二数学单元测验待发布</div><div class="small muted">46 份已全部复核完成</div></div><button class="btn sm" data-go="score">发布</button></div>
+        <div class="card-h"><h3>待处理</h3><span class="badge err" id="todoBadge">0</span></div>
+        <div class="card-b col" style="gap:9px" id="todoList">
+          <div class="small muted">加载中…</div>
         </div>
       </div>
     </div>
@@ -1104,18 +1116,9 @@ td[data-label="进度"]{width:9.5rem}
         </div>
         <div class="sc-drop-btns">
           <button class="btn primary sm" id="scPick">选择文件</button>
-          <button class="btn sm" id="scCapture">高拍仪扫一张</button>
-          <button class="btn sm" id="scCaptureAll">连续扫描整摞</button>
+          <button class="btn sm" id="scCaptureCam">高拍仪拍摄</button>
         </div>
         <input type="file" id="scFile" multiple accept="image/*,.pdf" style="display:none">
-      </div>
-      <div class="row sc-toggles" style="margin-top:6px;gap:8px">
-        <label class="tgl"><input type="checkbox" id="scAutoPerspective" checked>透视校正</label>
-        <label class="tgl"><input type="checkbox" id="scAutoDeskew" checked>倾斜矫正</label>
-        <label class="tgl"><input type="checkbox" id="scAutoTrim" checked>去黑边</label>
-        <label class="tgl"><input type="checkbox" id="scAutoEnhance" checked>图像增强</label>
-        <label class="tgl"><input type="checkbox" id="scAutoBinarize" checked>二值化</label>
-        <label class="tgl"><input type="checkbox" id="scAutoRegister" checked>模板配准</label>
       </div>
 
       <div class="card" style="box-shadow:none;margin-top:14px">
@@ -1138,24 +1141,20 @@ td[data-label="进度"]{width:9.5rem}
 
 <div class="sc-done-modal" id="camModal"><div class="cam-card">
   <div class="cam-head">
-    <div class="grow"><div class="t">高拍仪取景窗</div><div class="sub">画面只在本机浏览器内取景与切图，不整图外传</div></div>
+    <div class="grow"><div class="t">高拍仪取景窗</div></div>
     <span class="badge off" id="camStatus"><i class="dot"></i><span id="camStatusText">未连接</span></span>
     <button class="btn sm ghost" type="button" id="camClose">关闭</button>
   </div>
   <div class="cam-body">
-    <div class="cam-view">
-      <video id="camVideo" autoplay muted playsinline></video>
-      <div class="cam-empty" id="camEmpty">尚未连接高拍仪。<br>点右侧「连接设备」，在浏览器弹窗中选择允许后即可取景。</div>
-      <span class="cam-live" id="camLive" style="display:none">实时取景</span>
-      <span class="cam-shot" id="camShot" style="display:none"></span>
-      <div class="cam-flash" id="camFlash"></div>
-    </div>
-    <div class="cam-side">
+    <div class="cam-top">
       <div class="cam-field"><label>设备</label><select class="input" id="camDevice"><option value="">— 连接后列出本机视频设备 —</option></select></div>
       <div class="cam-field"><label>目标分辨率</label>
         <select class="input" id="camRes">
-          <option value="max" selected>最大分辨率（设备最高档 · 约 3264×2448）</option>
+          <option value="max" selected>最大分辨率（拍照模式最高档 · 约 3264×2448）</option>
           <option value="300">300 DPI · A4（约 2592×1944）</option>
+          <option value="2048">2048×1536</option>
+          <option value="1920">1920×1080</option>
+          <option value="1600">1600×1200</option>
         </select>
       </div>
       <div class="cam-field"><label>连续拍摄节奏</label>
@@ -1164,16 +1163,74 @@ td[data-label="进度"]{width:9.5rem}
           <option value="3" selected>每 3 秒一张</option>
           <option value="5">每 5 秒一张</option>
         </select>
-        <div class="cam-note">连拍先在本机攒帧，点「停止」后按顺序一次性入队处理。</div>
       </div>
+    </div>
+    <div class="cam-view">
+      <video id="camVideo" autoplay muted playsinline></video>
+      <canvas id="camQuadOv" style="display:none"></canvas>
+      <div class="cam-empty" id="camEmpty">尚未连接高拍仪。<br>点右侧「连接设备」，在浏览器弹窗中选择允许后即可取景。</div>
+      <span class="cam-live" id="camLive" style="display:none">实时取景</span>
+      <span class="cam-quad-hint" id="camQuadHint"></span>
+      <span class="cam-shot" id="camShot" style="display:none"></span>
+      <div class="cam-flash" id="camFlash"></div>
+    </div>
+    <div class="cam-side">
       <div class="cam-actions">
         <button class="btn primary" type="button" id="camConnect">连接设备</button>
-        <button class="btn" type="button" id="camShoot" disabled>拍摄一张并入队</button>
-        <button class="btn" type="button" id="camBurst" disabled>开始连续拍摄</button>
+        <button class="btn" type="button" id="camShoot" disabled>拍摄一张</button>
+        <button class="btn" type="button" id="camBurst" disabled>连续拍摄</button>
+        <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+          <button class="btn sm" type="button" id="setCamTest" disabled>拍摄测试</button>
+          <button class="btn sm ghost" type="button" id="camDbgToggle">调试面板</button>
+          <img id="setCamThumb" alt="测试拍摄结果" style="display:none;height:2.75rem;border:1px solid var(--line);border-radius:.375rem;object-fit:cover">
+        </div>
+        <div class="small muted" id="setCamState">未连接。高拍仪按 UVC 通用摄像头直连，画面不出本机。</div>
       </div>
       <div class="cam-field"><label>本次已拍 <b id="camCount">0</b> 张</label><div class="cam-thumbs" id="camThumbs"></div></div>
-      <div class="cam-note">矫正与增强沿用「扫描答题卡」页的透视校正 / 倾斜矫正 / 图像增强开关。</div>
     </div>
+    <div class="camdbg" id="camDbg" hidden style="grid-column:1/-1">
+      <div class="camdbg-col">
+        <div class="camdbg-h">高拍仪硬件（连接后按设备能力显示）</div>
+        <div id="camDbgHw"><div class="camdbg-empty">连接设备后自动列出可调参数。</div></div>
+        <div class="row" style="gap:6px;margin-top:.375rem"><button class="btn sm" id="camDbgHwReset" type="button">恢复硬件默认</button></div>
+      </div>
+      <div class="camdbg-col">
+        <div class="camdbg-h">拍摄图后处理参数</div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:2px">
+          <label class="tgl"><input type="checkbox" id="dClean" checked>OSS-DS清纸</label>
+          <label class="tgl"><input type="checkbox" id="dShadow" checked>去阴影</label>
+          <label class="tgl"><input type="checkbox" id="dSplit">双页拆分</label>
+          <label class="tgl"><input type="checkbox" id="dApply" checked>应用到扫描队列</label>
+        </div>
+        <div class="dr"><label>四角检测</label><select id="dDet"><option value="auto" selected>自动（OSS-DS→文档扫描）</option><option value="ossds">仅 OSS-DS</option><option value="docscan">仅文档扫描</option><option value="js">纯 JS 基线</option></select></div>
+        <div class="dr"><label>预览幅面</label><select id="dAspect"><option value="auto" selected>自动（按纸张真实比例）</option><option value="a4p">A4 竖版 210×297</option><option value="a4l">A4 横版 297×210</option><option value="a3l">A3 横版 420×297</option><option value="a3p">A3 竖版 297×420</option></select></div>
+        <div class="dr"><label>二值算法</label><select id="dBin"><option value="sauvola" selected>Sauvola</option><option value="bradley">Bradley</option><option value="adaptive">自适应高斯</option><option value="otsu">Otsu</option></select></div>
+        <div class="dr"><label>切图二值范围</label><select id="dBinAll"><option value="choice" selected>仅客观题涂卡</option><option value="all">全部区域用二值图</option></select></div>
+        <div class="dr"><label>白点提升</label><input type="range" id="dLvW" min="0" max="100"><output></output></div>
+        <div class="dr"><label>墨点压暗</label><input type="range" id="dLvI" min="0" max="100"><output></output></div>
+        <div class="dr"><label>清纸 white</label><input type="range" id="dWWhite" min="0" max="100"><output></output></div>
+        <div class="dr"><label>容差 tol</label><input type="range" id="dWTol" min="1" max="100"><output></output></div>
+        <div class="dr"><label>网格 scale</label><input type="range" id="dWScale" min="4" max="40"><output></output></div>
+        <div class="dr"><label>曝光 expo</label><input type="range" id="dWExpo" min="0" max="100"><output></output></div>
+        <div class="dr"><label>色偏 color</label><input type="range" id="dWColor" min="0" max="100"><output></output></div>
+        <div class="dr"><label>墨迹 ink</label><input type="range" id="dWInk" min="0" max="100"><output></output></div>
+        <div class="dr"><label>保护 protect</label><input type="range" id="dWProt" min="0" max="100"><output></output></div>
+        <div class="dr"><label>墨色一致</label><input type="range" id="dWCons" min="0" max="100"><output></output></div>
+        <div class="dr"><label>二值窗口</label><input type="range" id="dBRad" min="8" max="40" step="1"><output></output></div>
+        <div class="dr"><label>Sauvola k</label><input type="range" id="dBK" min="0" max="0.6" step="0.01"><output></output></div>
+        <div class="dr" id="dDivRow"><label>高斯窗宽÷</label><input type="range" id="dADiv" min="10" max="60" step="1"><output></output></div>
+        <div class="dr" id="dCRow"><label>阈值偏移 C</label><input type="range" id="dAC" min="0" max="40" step="1"><output></output></div>
+        <div class="row" style="gap:6px;margin-top:.375rem;flex-wrap:wrap">
+          <button class="btn sm" id="camDbgGrab" type="button" disabled>拍一张试处理</button>
+          <button class="btn sm" id="camDbgFile" type="button">选本机图片</button>
+          <input type="file" id="camDbgInput" accept="image/*" style="display:none">
+          <button class="btn sm ghost" id="camDbgReset" type="button">恢复默认</button>
+        </div>
+        <div class="camdbg-prev"><img id="dImgSrc" alt="原图"><img id="dImgMain" alt="处理后"><img id="dImgBin" alt="二值"></div>
+        <div class="camdbg-stat" id="camDbgStat"></div>
+      </div>
+    </div>
+    <div class="dbg-zoom" id="dbgZoom"><div class="dbg-zoom-bar"><span id="dbgZoomTitle"></span><span id="dbgZoomInfo" style="opacity:.7"></span><div class="grow"></div><button type="button" id="dbgZoom11">1:1</button><button type="button" id="dbgZoomFit">适配</button><button type="button" id="dbgZoomClose">关闭 Esc</button></div><div class="dbg-zoom-stage" id="dbgZoomStage"><img id="dbgZoomImg" alt=""></div></div>
   </div>
 </div></div>
 
@@ -1209,11 +1266,10 @@ td[data-label="进度"]{width:9.5rem}
       </div>
       <div class="rv-stu-head">
         <div class="rv-stu-img">
-          <div class="rv-img-label">学生信息切片</div>
           <img id="rvStuImg" data-zoom alt="学生信息切片" style="display:none">
           <div class="small muted" id="rvStuImgEmpty" style="padding:24px;text-align:center">无学生信息切片</div>
+          <div class="rv-stu-meta" id="rvStuMeta"></div>
         </div>
-        <div class="rv-stu-info" id="rvStuInfo"></div>
       </div>
     </div>
 
@@ -1391,11 +1447,11 @@ td[data-label="进度"]{width:9.5rem}
     <div class="card-h"><div><h3>判分模型（全局个人设置）</h3><div class="sub">保存一次，自动应用于你后续所有考试场次</div></div><span class="badge ok" id="llmState">已连接</span></div>
 
     <div class="setrow">
-      <div><h4>多模态判分模型</h4><p>用于作文题与主观题读图判分</p></div>
+      <div><h4>多模态判分模型</h4><p>默认对接 DeepSeek 官方 API（deepseek-flash 支持图像理解），Key 在 platform.deepseek.com 获取</p></div>
       <div class="col" style="gap:12px">
         <div class="grid3">
-          <div class="field"><label>Base URL</label><input class="input" id="llmBase" value="https://dashscope.aliyuncs.com/compatible-mode/v1"></div>
-          <div class="field"><label>Model</label><input class="input" id="llmModel" value="qwen-vl-max"></div>
+          <div class="field"><label>Base URL</label><input class="input" id="llmBase" value="https://api.deepseek.com"></div>
+          <div class="field"><label>Model</label><input class="input" id="llmModel" value="deepseek-flash"></div>
           <div class="field"><label>API Key</label>
             <div class="row"><input class="input" id="key" type="password" placeholder="已加密保存则留空表示不修改"><button class="btn" id="toggleKey">显示</button></div>
           </div>
@@ -1405,58 +1461,6 @@ td[data-label="进度"]{width:9.5rem}
       </div>
     </div>
 
-    <div class="setrow">
-      <div><h4>分题型判分通道</h4><p>按题型选择识别与判分方式</p></div>
-      <div class="col" style="gap:10px">
-        <div class="scorebox"><div class="lbl">选择题<small>OpenCV 透视矫正 + 涂黑识别（OMR）</small></div><div class="seg"><button class="on">OMR</button></div></div>
-        <div class="scorebox"><div class="lbl">填空 / 简答题<small>脱敏答题区切图送模型识别</small></div><div class="seg"><button class="on">多模态</button></div></div>
-        <div class="scorebox"><div class="lbl">作文题<small>手写内容整图送模型按 rubric 判分</small></div><div class="seg"><button class="on">多模态</button></div></div>
-        <div class="small muted">判分通道由题型自动推导，无需手工指定；手写英文作文整图多模态判分，不做本地 OCR 转录。</div>
-      </div>
-    </div>
-
-    <div class="setrow">
-      <div><h4>本地处理与隐私</h4><p>原始图像的处理位置</p></div>
-      <div class="col" style="gap:10px">
-        <div class="scorebox"><div class="lbl">图像仅在本地处理<small>切图、透视矫正、OMR 均在内网容器完成</small></div><button class="switch on" data-switch></button></div>
-        <div class="scorebox"><div class="lbl">仅脱敏答题区图像上云<small>整张原图与姓名学号不出内网</small></div><button class="switch on" data-switch></button></div>
-        <div class="scorebox"><div class="lbl">批改完成后自动清理原图<small>保留期 30 天，可随时提前清理</small></div><button class="switch" data-switch></button></div>
-      </div>
-    </div>
-
-    <div class="setrow">
-      <div><h4>高拍仪与采集</h4><p>设备连接与拍摄参数</p></div>
-      <div class="col" style="gap:10px">
-        <div class="grid3">
-          <div class="field"><label>设备</label><select class="input" id="setCamDevice"><option value="">— 点「连接设备」后列出 —</option></select></div>
-          <div class="field"><label>分辨率</label><select class="input" id="setCamRes">
-            <option value="max" selected>最大分辨率（设备最高档 · 约 3264×2448）</option>
-            <option value="300">300 DPI · A4（约 2592×1944）</option>
-          </select></div>
-          <div class="field"><label>连续拍摄节奏</label><select class="input" id="setCamGap">
-            <option value="2">每 2 秒一张</option>
-            <option value="3" selected>每 3 秒一张</option>
-            <option value="5">每 5 秒一张</option>
-          </select></div>
-        </div>
-        <div class="row" style="gap:10px;flex-wrap:wrap">
-          <button class="btn" id="setCamConnect">连接设备</button>
-          <button class="btn" id="setCamTest" disabled>拍摄测试</button>
-          <img id="setCamThumb" alt="测试拍摄结果" style="display:none;height:4.5rem;border:1px solid var(--line);border-radius:.375rem;object-fit:cover">
-          <span class="small muted" id="setCamState">未连接。高拍仪按 UVC 通用摄像头直连，画面不出本机。</span>
-        </div>
-        <div class="small muted">建议使用 SSD 存储，300 DPI 图片读写与切片更快</div>
-      </div>
-    </div>
-
-    <div class="setrow">
-      <div><h4>复核偏好</h4><p>复核工作台的默认行为</p></div>
-      <div class="col" style="gap:10px">
-        <div class="scorebox"><div class="lbl">低置信度自动标红<small>AI 预评分与细则偏差较大时提示人工确认</small></div><button class="switch on" data-switch></button></div>
-        <div class="scorebox"><div class="lbl">确认后自动跳转下一份<small>连续复核更高效</small></div><button class="switch on" data-switch></button></div>
-        <div class="scorebox"><div class="lbl">显示 AI 逐句批注<small>在答题卡上叠加批注标记</small></div><button class="switch on" data-switch></button></div>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -1469,12 +1473,11 @@ td[data-label="进度"]{width:9.5rem}
         <div class="spec-list">
           <div class="spec"><i>1</i><div><b>教师复核是最终结果，AI 只是草稿</b><br><span class="muted small">分数输入框始终可编辑，AI 建议值与教师确认值分列显示，差异显式标出。</span></div></div>
           <div class="spec"><i>2</i><div><b>低置信度必须显式提示</b><br><span class="muted small">用琥珀/橙红标签与列表筛选把风险样本推到教师眼前，不靠颜色以外的方式暗示。</span></div></div>
-          <div class="spec"><i>3</i><div><b>隐私边界可见</b><br><span class="muted small">在判分设置与建卷流程中明确「图像不出内网，仅文本与细则上云」。</span></div></div>
         </div>
         <div class="spec-list">
-          <div class="spec"><i>4</i><div><b>批量效率优先</b><br><span class="muted small">键盘快捷键、确认后自动跳转、模板一次圈选全场复用，减少重复操作。</span></div></div>
-          <div class="spec"><i>5</i><div><b>纸感画布 + 冷静界面</b><br><span class="muted small">答题卡用暖白纸色与投影，界面其余部分保持低饱和，把注意力留给试卷内容。</span></div></div>
-          <div class="spec"><i>6</i><div><b>识别结果可解释</b><br><span class="muted small">识别框、得分栏、批注标记分层开关，教师可随时查看 AI 依据。</span></div></div>
+          <div class="spec"><i>3</i><div><b>批量效率优先</b><br><span class="muted small">键盘快捷键、确认后自动跳转、模板一次圈选全场复用，减少重复操作。</span></div></div>
+          <div class="spec"><i>4</i><div><b>纸感画布 + 冷静界面</b><br><span class="muted small">答题卡用暖白纸色与投影，界面其余部分保持低饱和，把注意力留给试卷内容。</span></div></div>
+          <div class="spec"><i>5</i><div><b>识别结果可解释</b><br><span class="muted small">识别框、得分栏、批注标记分层开关，教师可随时查看 AI 依据。</span></div></div>
         </div>
       </div>
     </div>
@@ -1558,7 +1561,8 @@ td[data-label="进度"]{width:9.5rem}
 
 <div class="toast" id="toast"></div>
 
-<script src="image-preprocess.js"></script>
+<script src="vendor/opencv/opencv.js"></script>
+<script src="image-preprocess.js?v=20261227f"></script>
 <script>
 /* ---------- API 客户端与认证管理 ---------- */
 const apiClient = {
@@ -1599,23 +1603,37 @@ const apiClient = {
 
 /* ---------- 登录对接后端 API ---------- */
 const loginBtn = document.querySelector('.login-form .btn[data-go="dash"]');
+async function doLogin(){
+  if(!loginBtn||loginBtn.dataset.busy)return;
+  const schoolCode = document.getElementById('lg-school').value;
+  const employeeNo = document.getElementById('lg-no').value;
+  const password = document.getElementById('lg-pwd').value;
+  loginBtn.dataset.busy='1';
+  try {
+    const res = await apiClient.request('POST', '/api/auth/login', { schoolCode, employeeNo, password });
+    apiClient.token = res.token;
+    localStorage.setItem('ysnp_teacher', JSON.stringify(res.teacher));
+    toast('登录成功，正在进入工作台...');
+    setTimeout(() => go('dash'), 400);
+  } catch (err) {
+    toast('登录失败：' + err.message);
+  } finally {
+    delete loginBtn.dataset.busy;
+  }
+}
 if (loginBtn) {
-  loginBtn.addEventListener('click', async (e) => {
-    e.preventDefault();
-    const schoolCode = document.getElementById('lg-school').value;
-    const employeeNo = document.getElementById('lg-no').value;
-    const password = document.getElementById('lg-pwd').value;
-    try {
-      const res = await apiClient.request('POST', '/api/auth/login', { schoolCode, employeeNo, password });
-      apiClient.token = res.token;
-      localStorage.setItem('ysnp_teacher', JSON.stringify(res.teacher));
-      toast('登录成功，正在进入工作台...');
-      setTimeout(() => go('dash'), 400);
-    } catch (err) {
-      toast('登录失败：' + err.message);
-    }
+  loginBtn.addEventListener('click', (e) => { e.preventDefault(); doLogin(); });
+  ['lg-school','lg-no','lg-pwd'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); doLogin(); } });
   });
 }
+/* 忘记密码：无自助重置，提示联系管理员 */
+document.querySelectorAll('.login-form a').forEach(a=>{
+  if(a.textContent.indexOf('忘记密码')>=0){
+    a.addEventListener('click',()=>toast('如需重置密码，请联系学校教务管理员在后台修改'));
+  }
+});
 
 /* 首启引导：库内还没有平台管理员时，转去 /setup 创建首个学校与管理员 */
 fetch('/api/setup/status').then(r => r.json())
@@ -1677,6 +1695,7 @@ async function go(name){
   if(name==='tpl'){ try{ await tplRenderLibrary(); }catch(e){} }
   if(name==='grade'){ try{ await rvLoadList(); }catch(e){} }
   if(name==='score'){ try{ await scoreLoadDropdown(); }catch(e){ console.warn(e); } }
+  if(name==='dash'){ try{ await dashLoad(); }catch(e){ console.warn(e); } }
 }
 /* 导航鉴权 */
 function isAuthed() { return !!apiClient.token; }
@@ -1728,8 +1747,7 @@ let TEACHER_NAME='教师';
 try{ const _t=JSON.parse(localStorage.getItem('ysnp_teacher')||'{}'); IS_ADMIN=(_t.role)==='admin'; if(_t.name)TEACHER_NAME=_t.name; }catch(e){}
 function navLink(id,nav){
   const label=NAV.find(n=>n[0]===id)[1], ic=NAV.find(n=>n[0]===id)[2];
-  const tag=id==='grade'?'<span class="tag">14</span>':'';
-  return `<a class="${id===nav?'on':''}" data-go="${GO[id]}" title="${label}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICON[ic]}</svg><span class="lbl">${label}</span>${tag}</a>`;
+  return `<a class="${id===nav?'on':''}" data-go="${GO[id]}" title="${label}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICON[ic]}</svg><span class="lbl">${label}</span></a>`;
 }
 document.querySelectorAll('.screen[data-nav]').forEach(sec=>{
   const nav=sec.dataset.nav, body=sec.innerHTML;
@@ -1747,7 +1765,7 @@ document.querySelectorAll('.screen[data-nav]').forEach(sec=>{
         ${IS_ADMIN?`<a href="/admin" title="后台管理"><svg viewBox="0 0 16 16" aria-hidden="true">${ADMIN_IC}</svg><span class="lbl">后台管理</span></a>`:''}
         <a data-logout onclick="logout()" title="退出登录"><svg viewBox="0 0 16 16" aria-hidden="true">${LOGOUT_IC}</svg><span class="lbl">退出登录</span></a>
       </nav>
-      <div class="foot"><b>本地几何处理已开启</b>原图不出内网 · 仅脱敏答题区图像与细则上云</div>
+      <div class="foot"><b class="appver"></b></div>
     </aside>
     <div class="main">
       <header class="top">
@@ -1764,6 +1782,11 @@ document.querySelectorAll('.screen[data-nav]').forEach(sec=>{
     <nav class="tabbar" aria-label="主导航">${tabs}</nav>
   </div>`;
 });
+
+/* ---------- 侧栏底栏显示项目版本号 ---------- */
+fetch('/api/version').then(r=>r.json()).then(d=>{
+  document.querySelectorAll('.appver').forEach(el=>{el.textContent='v'+d.version;});
+}).catch(()=>{});
 
 /* ---------- 字号总开关：教师可自行放大界面文字，选择持久化 ---------- */
 const FS_STEPS=[{k:.94,n:'小'},{k:1,n:'标准'},{k:1.12,n:'大'},{k:1.25,n:'特大'}];
@@ -1970,7 +1993,7 @@ function syncConfirm(){
   const btn=g('nextStep');if(btn)btn.disabled=!sheetValid();
   cfModelLoad();
 }
-let cfModelCache=null;
+let cfModelCache=null,cfOcrCache=null;
 async function cfModelLoad(){
   const el=document.getElementById('cfModel');
   if(!el)return;
@@ -1979,8 +2002,13 @@ async function cfModelLoad(){
     try{ const r=await apiClient.get('/api/settings/llm'); cfModelCache=r.setting||{}; }
     catch(e){ cfModelCache={error:e.message}; }
   }
+  if(!cfOcrCache){
+    try{ const r=await apiClient.get('/api/settings/ocr'); cfOcrCache=r.setting||{}; }
+    catch(e){ cfOcrCache={}; }
+  }
+  const ocrOn=cfOcrCache.has_key&&cfOcrCache.enabled!==false;
   el.textContent=cfModelCache.error?('读取失败：'+cfModelCache.error)
-    :('全局个人设置 · '+(cfModelCache.model||'未配置')+(cfModelCache.has_key?'（已加密保存 API Key）':'（未配置 Key，AI 判分走确定性模拟）'));
+    :('全局个人设置 · '+(cfModelCache.model||'未配置')+(cfModelCache.has_key?'（已加密保存 API Key）':'（未配置 Key，AI 判分走确定性模拟）')+(ocrOn?' · OCR 转录已启用':''));
 }
 
 /* 学生名单：粘贴每行「学号 姓名 班级」，或从 CSV/TXT 导入 */
@@ -2142,6 +2170,7 @@ function rvRenderSheetStrip(){
       +'<i class="rv-dot"></i>'
       +'<span class="rv-sheet-name">'+esc(name)+'</span>'
       +'<span class="rv-sheet-meta num">'+esc(no)+(mark?' '+mark:'')+'</span>'
+      +'<button class="rv-del" data-del="'+sh.id+'" title="删除该卡及其图片">×</button>'
       +'</div>';
   }).join('');
   if(!rvCurrent) rvSelect(list[0].id);
@@ -2151,7 +2180,7 @@ async function rvSelect(id){
   rvCurrent=id;
   document.querySelectorAll('.rv-sheet').forEach(el=>el.classList.toggle('on',+el.dataset.sheet===id));
   document.getElementById('rvDetail').style.display='';
-  document.getElementById('rvStuInfo').innerHTML='<div class="small muted">加载中…</div>';
+  document.getElementById('rvStuMeta').innerHTML='<span class="small muted">加载中…</span>';
   document.getElementById('rvCropList').innerHTML='<div class="small muted">加载中…</div>';
   try{
     const res=await apiClient.get('/api/sheets/'+id+'/review');
@@ -2168,18 +2197,19 @@ function rvRenderDetail(){
   const bind=document.getElementById('rvStuBind');
   bind.className='badge '+(si.bound?'ok':'warn');
   bind.textContent=si.bound?'已绑定':'未绑定';
-  const kv=(k,v,cls)=>'<tr><th>'+k+'</th><td'+(cls?' class="'+cls+'"':'')+'>'+v+'</td></tr>';
-  let html='<table class="rv-kv-tbl"><tbody>'
-    +kv('学号',esc(rvFmt(si.student_no||sh.student_no)),'num')
-    +kv('姓名',esc(rvFmt(si.name||sh.student_name)))
-    +kv('学校',esc(rvFmt(si.school)))
-    +kv('班级',esc(rvFmt(si.class_name||sh.class_name)))
-    +kv('引擎',esc(rvFmt(si.engine)))
-    +kv('置信度',si.confidence!=null?Number(si.confidence).toFixed(2):'—','num')
-    +kv('状态',si.bound?'已绑定':'未绑定');
-  if(si.recognized) html+=kv('识别原文',esc(si.recognized),'raw');
-  html+='</tbody></table>';
-  document.getElementById('rvStuInfo').innerHTML=html;
+  const mi=(k,v,cls)=>'<span class="mi"><i>'+k+'</i><b'+(cls?' class="'+cls+'"':'')+'>'+v+'</b></span>';
+  const ed=(id,k,v,w)=>'<span class="mi"><i>'+k+'</i><input class="rv-stu-in" id="'+id+'" style="width:'+w+'" value="'+esc(v||'')+'"></span>';
+  let mh=ed('rvInNo','学号',si.student_no||sh.student_no,'7.5rem')
+    +ed('rvInName','姓名',si.name||sh.student_name,'5.5rem')
+    +ed('rvInSchool','学校',si.school,'11rem')
+    +ed('rvInCls','班级',si.class_name||sh.class_name,'6rem')
+    +mi('引擎',esc(rvFmt(si.engine)))
+    +mi('置信度',si.confidence!=null?Number(si.confidence).toFixed(2):'—','num')
+    +'<button class="btn sm primary" id="rvStuSave" type="button">绑定</button>';
+  const meta=document.getElementById('rvStuMeta');
+  meta.innerHTML=mh;
+  if(si.recognized) meta.title='识别原文：'+si.recognized;
+  document.getElementById('rvStuSave').addEventListener('click',rvSaveStu);
   document.getElementById('rvTotalBadge').className='badge '+(d.totalScore!=null?'ok':'');
   document.getElementById('rvTotalBadge').textContent='总分 '+rvFmt(d.totalScore)+' / '+rvFmt(sh.full_score);
   rvRenderCrops();
@@ -2208,7 +2238,7 @@ function rvRenderCrops(){
     return '<div class="rv-crop">'
       +'<div class="rv-crop-left">'
         +'<div class="rv-img-label">'+label+' <span class="small faint">'+typeLabel+'</span></div>'
-        +(c.image?'<div class="rv-crop-wrap"><img class="rv-crop-img" data-zoom src="'+c.image+'" alt="'+label+'" data-crop-idx="'+i+'"><canvas class="rv-err-canvas" data-crop-idx="'+i+'"></canvas></div>':'<div class="small muted" style="padding:20px;text-align:center">无图片</div>')
+        +(c.image?'<div class="rv-crop-wrap"><img class="rv-crop-img" src="'+c.image+'" alt="'+label+'" data-crop-idx="'+i+'"><canvas class="rv-err-canvas" data-crop-idx="'+i+'"></canvas></div>':'<div class="small muted" style="padding:20px;text-align:center">无图片</div>')
       +'</div>'
       +'<div class="rv-crop-right">'+right+'</div>'
       +'</div>';
@@ -2347,7 +2377,7 @@ function rvSubjectiveTable(recogs,crop,scoreBySec){
   if(errs.length){
     const tl={spelling:'拼写',grammar:'语法',punctuation:'标点'};
     h+='<div class="rv-err-list">'+errs.map((e,i)=>
-      '<div class="rv-err-item"><span class="no">'+(i+1)+'</span><span>行'+e.line+'：<span class="bad">'+esc(e.word)+'</span>'
+      '<div class="rv-err-item"><span class="no">'+(i+1)+'</span><span>'+(e.line?'行'+e.line+'：':'')+'<span class="bad">'+esc(e.word)+'</span>'
       +(e.suggest?' → <span class="good">'+esc(e.suggest)+'</span>':'')
       +'<span class="why">（'+(tl[e.type]||e.type)+(e.reason?' · '+esc(e.reason):'')+'）</span></span></div>'
     ).join('')+'</div>';
@@ -2363,34 +2393,47 @@ function rvSubjectiveTable(recogs,crop,scoreBySec){
 function answerCharLocal(s){ return String(s==null?'':s).replace(/[^A-Ea-e]/g,'').toUpperCase().slice(0,1); }
 
 /* ---------- 主观题错误红线标注 ----------
-   AI 只回传「行号 + 原词」语义信息；几何位置由切片图墨迹投影求出手写行带，
-   再按词在该行文本中的字符占比估算横向范围，与模型 grounding 无关、稳定可复现。 */
+   新链路：模型直出的词框多为按行数臆造的均布网格（行 y 恒等距、甚至 y1<y2），
+   不可作坐标用；改以转录行号定位墨迹行带，行内按字符占比取词横向范围。
+   旧数据：段级版式框（box+li+ln）框内墨迹细分；无框则整图墨迹行带兜底。 */
 function rvCropErrors(recogs){
   const seen=new Set(), out=[];
   (recogs||[]).forEach(r=>{
     (Array.isArray(r.errors)?r.errors:[]).forEach(e=>{
       if(!e||!e.word) return;
-      const k=(e.line||1)+'|'+String(e.word).toLowerCase();
+      const hasBox=Array.isArray(e.box)&&e.box.length===4&&e.box.every(v=>isFinite(+v));
+      const k=(e.line||0)+'|'+String(e.word).toLowerCase();
       if(seen.has(k)) return;
       seen.add(k);
-      out.push({line:Math.max(1,Math.round(+e.line||1)),word:String(e.word),
-        suggest:String(e.suggest||''),type:String(e.type||'grammar'),reason:String(e.reason||'')});
+      out.push({line:Math.max(0,Math.round(+e.line||0)),word:String(e.word),
+        suggest:String(e.suggest||''),type:String(e.type||'spelling'),reason:String(e.reason||''),
+        box:hasBox?e.box.map(Number):null,
+        li:e.li==null?null:Math.max(0,Math.round(+e.li)),
+        ln:e.ln==null?null:Math.max(1,Math.round(+e.ln))});
     });
   });
   return out;
 }
 
 /* 墨迹行带检测：返回自然像素坐标的 [{y0,y1,x0,x1}]，剔除印刷横线等细带。
-   expectedCount 为转录行数：学生改写时的插入小字会多出窄行带，
-   行带数多于转录行数时按宽度升序剔除多余的最窄带，保证行号对齐。 */
-function rvInkBands(img,expectedCount){
+   expectedCount 为转录行数：多余带优先按「扁带」剔除——答题纸底部空白
+   印刷横线高度远小于手写字行，但横向铺满，按宽度剔会误删缩进的正文行；
+   没有扁带时才按宽度升序剔最窄（学生改写插入的小字带）。
+   region 为自然像素矩形时只在该区域内检测（OCR 版式框内细分用）。 */
+function rvInkBands(img,expectedCount,region){
   const W=img.naturalWidth,H=img.naturalHeight;
   if(!W||!H) return [];
-  const scale=Math.min(1,1400/W);
-  const w=Math.max(1,Math.round(W*scale)),h=Math.max(1,Math.round(H*scale));
+  let rx0=0,ry0=0,rw=W,rh=H;
+  if(region){
+    rx0=Math.max(0,Math.round(region.x0));ry0=Math.max(0,Math.round(region.y0));
+    rw=Math.min(W,Math.round(region.x1))-rx0;rh=Math.min(H,Math.round(region.y1))-ry0;
+    if(rw<8||rh<8) return [];
+  }
+  const scale=Math.min(1,1400/rw);
+  const w=Math.max(1,Math.round(rw*scale)),h=Math.max(1,Math.round(rh*scale));
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;
   const ctx=cv.getContext('2d',{willReadFrequently:true});
-  ctx.drawImage(img,0,0,w,h);
+  ctx.drawImage(img,rx0,ry0,rw,rh,0,0,w,h);
   const d=ctx.getImageData(0,0,w,h).data;
   const ink=o=>(0.299*d[o]+0.587*d[o+1]+0.114*d[o+2])<128;
   const rowRatio=new Float64Array(h);
@@ -2413,12 +2456,18 @@ function rvInkBands(img,expectedCount){
     let x0=w,x1=-1;
     for(let y=b[0];y<=b[1];y++)for(let x=0;x<w;x++)if(ink((y*w+x)*4)){if(x<x0)x0=x;if(x>x1)x1=x;}
     if(x1<x0){x0=0;x1=w-1;}
-    bands.push({y0:b[0]/scale,y1:b[1]/scale,x0:x0/scale,x1:x1/scale,w:(x1-x0)/scale});
+    bands.push({y0:b[0]/scale+ry0,y1:b[1]/scale+ry0,x0:x0/scale+rx0,x1:x1/scale+rx0,w:(x1-x0)/scale});
   }
   if(expectedCount>0&&bands.length>expectedCount){
-    const drop=bands.length-expectedCount;
-    bands.sort((a,b)=>a.w-b.w);
-    bands.splice(0,drop);
+    let drop=bands.length-expectedCount;
+    const hs=bands.map(b=>b.y1-b.y0).sort((a,b)=>a-b);
+    const medH=hs[Math.floor(hs.length/2)];
+    while(drop-->0){
+      let idx=-1;
+      for(let i=0;i<bands.length;i++){if(bands[i].y1-bands[i].y0<medH*0.6){idx=i;break;}}
+      if(idx<0){let bw=1/0;bands.forEach((b,i)=>{if(b.w<bw){bw=b.w;idx=i;}});}
+      bands.splice(idx,1);
+    }
     bands.sort((a,b)=>a.y0-b.y0);
   }
   return bands;
@@ -2455,13 +2504,66 @@ function rvDrawErrors(){
       if(!errs.length) return;
       const rec=(crop.recognition||[]).find(r=>r.recognized!=null);
       const lines=String(rec?rec.recognized:'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-      const bands=rvInkBands(img,lines.length);
+      let bands=null,medH=null;
+      const boxCache={};
+      const boxBands=(box)=>{
+        const key=box.join(',');
+        if(!(key in boxCache)){
+          const R={x0:box[0]/1000*W,y0:box[1]/1000*H,x1:box[2]/1000*W,y1:box[3]/1000*H};
+          boxCache[key]={R,b:rvInkBands(img,0,R)};
+        }
+        return boxCache[key];
+      };
+      const medLineH=()=>{
+        if(medH==null){
+          const all=rvInkBands(img,0).map(b=>b.y1-b.y0).sort((a,b)=>a-b);
+          medH=all.length?all[Math.floor(all.length/2)]:0;
+        }
+        return medH;
+      };
       const hits=[];
       ctx.lineCap='round';
       errs.forEach((e,n)=>{
-        const band=bands[e.line-1];
+        let span=rvWordSpan(e.line>0?lines[e.line-1]:'',e.word);
+        let band;
+        if(e.li==null){
+          // 新链路：假词框不可信，用行号对位墨迹行带；行号失配时全图搜词重定行
+          if(!bands)bands=rvInkBands(img,lines.length);
+          let ln=e.line;
+          if(!span){
+            for(let i=0;i<lines.length;i++){span=rvWordSpan(lines[i],e.word);if(span){ln=i+1;break;}}
+          }
+          band=ln>0&&ln<=bands.length?bands[ln-1]:null;
+          if(!band&&e.box&&e.box.every(v=>isFinite(v))&&bands.length){
+            // 词不在任何转录行文本里（模型抄错词形）：退而按假词框的 y 中点就近猜行带
+            const yc=(e.box[1]+e.box[3])/2000*H;
+            let bi=-1,bd=1/0;
+            bands.forEach((b,i)=>{const d=Math.abs((b.y0+b.y1)/2-yc);if(d<bd){bd=d;bi=i;}});
+            band=bi>=0?bands[bi]:null;
+          }
+        }else if(e.box&&e.box.every(v=>isFinite(v))){
+            const g=boxBands(e.box),R=g.R,bb=g.b;
+            if(bb.length===e.ln)band=bb[Math.min(e.li,bb.length-1)];
+            else if(span&&bb.length){
+              // 转录行与墨迹行数不吻合（段落被合并/拆行）：按词在行文本中的字符占比选带
+              band=bb[Math.min(bb.length-1,Math.floor(span.f0*bb.length))];
+            }
+            if(!band)band={y0:R.y0+(R.y1-R.y0)*e.li/e.ln,y1:R.y0+(R.y1-R.y0)*(e.li+1)/e.ln,x0:R.x0,x1:R.x1};
+            // 带高远超典型行高说明相邻手写行被粘连：按词字符占比切子带
+            if(span){
+              const mh=medLineH();
+              if(mh>0&&band.y1-band.y0>mh*1.5){
+                const k=Math.max(1,Math.round((band.y1-band.y0)/mh));
+                const idx=Math.min(k-1,Math.floor(span.f0*k));
+                const yh=(band.y1-band.y0)/k;
+                band={y0:band.y0+yh*idx,y1:band.y0+yh*(idx+1),x0:band.x0,x1:band.x1};
+              }
+            }
+        }else{
+          if(!bands)bands=rvInkBands(img,lines.length);
+          band=e.line>0?bands[e.line-1]:null;
+        }
         if(!band) return;
-        const span=rvWordSpan(lines[e.line-1],e.word);
         let xa=band.x0,xb=band.x1;
         if(span){xa=band.x0+(band.x1-band.x0)*span.f0;xb=band.x0+(band.x1-band.x0)*span.f1;}
         const pad=Math.max(2,(xb-xa)*0.04);
@@ -2513,7 +2615,7 @@ function rvDrawErrors(){
     const ny=(e.clientY-r.top)*(img.naturalHeight/r.height);
     const hit=hits.find(hh=>nx>=hh.x&&nx<=hh.x+hh.w&&ny>=hh.y&&ny<=hh.y+hh.h);
     if(!hit){tip.style.display='none';return;}
-    tip.innerHTML='<b>'+hit.n+'. 行'+hit.e.line+' '+(TL[hit.e.type]||hit.e.type)+'</b><br>原词：'+esc(hit.e.word)
+    tip.innerHTML='<b>'+hit.n+'. '+(hit.e.line?'行'+hit.e.line+' ':'')+(TL[hit.e.type]||hit.e.type)+'</b><br>原词：'+esc(hit.e.word)
       +(hit.e.suggest?'<br>建议：'+esc(hit.e.suggest):'')
       +(hit.e.reason?'<br>'+esc(hit.e.reason):'');
     tip.style.display='block';
@@ -2592,9 +2694,37 @@ document.getElementById('rvCropList').addEventListener('change',e=>{
 })();
 
 document.getElementById('rvSheetStrip').addEventListener('click',e=>{
+  const del=e.target.closest('[data-del]');
+  if(del){rvDeleteSheet(+del.dataset.del);return;}
   const card=e.target.closest('[data-sheet]');
   if(card) rvSelect(+card.dataset.sheet);
 });
+async function rvDeleteSheet(id){
+  if(!confirm('删除这张答题卡及其全部存盘图片？此操作不可恢复。'))return;
+  try{
+    await apiClient.delete('/api/sheets/'+id);
+    rvSheets=rvSheets.filter(s=>s.id!==id);
+    if(rvCurrent===id)rvCurrent=null;
+    rvRenderSheetStrip();
+    toast('已删除答题卡');
+  }catch(e){toast('删除失败：'+e.message);}
+}
+async function rvSaveStu(){
+  if(!rvCurrent)return;
+  const g=id=>document.getElementById(id).value.trim();
+  const body={student_no:g('rvInNo'),name:g('rvInName'),school:g('rvInSchool'),class_name:g('rvInCls')};
+  if(!body.student_no){toast('学号不能为空');return;}
+  try{
+    await apiClient.put('/api/sheets/'+rvCurrent+'/student',body);
+    const sh=rvSheets.find(s=>s.id===rvCurrent);
+    if(sh){sh.student_no=body.student_no;if(body.name)sh.student_name=body.name;sh.class_name=body.class_name;}
+    if(rvDetail)rvDetail.studentInfo=Object.assign({},rvDetail.studentInfo||{},body,{bound:true});
+    const bind=document.getElementById('rvStuBind');
+    bind.className='badge ok';bind.textContent='已绑定';
+    rvRenderSheetStrip();
+    toast('学生信息已保存并绑定');
+  }catch(e){toast('保存失败：'+e.message);}
+}
 document.getElementById('rvRefresh').addEventListener('click',()=>rvLoadList());
 document.getElementById('rvExamSel').addEventListener('change',e=>{
   rvExamId=e.target.value;
@@ -2631,6 +2761,93 @@ document.addEventListener('keydown',e=>{
   if(e.key==='k'){e.preventDefault();rvStep(-1);}
 });
 
+
+/* ---------- 工作台（对接 /api/statistics/dashboard 实时数据） ---------- */
+async function dashLoad(){
+  if(!apiClient.token)return;
+  let d=null;
+  try{ d=await apiClient.get('/api/statistics/dashboard'); }
+  catch(e){ console.warn('dashboard', e); return; }
+  const k=d.kpi||{};
+  const $=(id)=>document.getElementById(id);
+  $('kpiPending').innerHTML=(k.pending_review||0)+'<small>份</small>';
+  const low=$('kpiLowBadge');
+  low.textContent=(k.low_confidence||0)+' 份低置信度';
+  low.style.display=(k.low_confidence||0)?'':'none';
+  const pr=k.progress;
+  if(pr&&pr.total){
+    const pct=Math.round(pr.reviewed/pr.total*100);
+    $('kpiProgress').innerHTML=pct+'<small>%</small>';
+    $('kpiProgressFill').style.width=pct+'%';
+    $('kpiProgressText').textContent='已判 '+pr.reviewed+' / '+pr.total+' 份 · '+pr.exam_name;
+  }else{
+    $('kpiProgress').innerHTML='—';
+    $('kpiProgressFill').style.width='0%';
+    $('kpiProgressText').textContent='暂无进行中的考试';
+  }
+  $('kpiWeek').innerHTML=((k.week&&k.week.graded)||0)+'<small>份</small>';
+  if(k.week&&k.week.graded){
+    const df=k.week.diff;
+    $('kpiWeekDiff').innerHTML=df>0?'较上周 <span style="color:var(--ok)">+'+df+'</span>'
+      :(df<0?'较上周 <span style="color:var(--warn)">'+df+'</span>':'与上周持平');
+  }else{
+    $('kpiWeekDiff').textContent='近 7 天无复核记录';
+  }
+  const ad=k.adoption||{};
+  if(ad.graded_items){
+    $('kpiAdoptRate').innerHTML=ad.rate+'<small>%</small>';
+    $('kpiAdoptText').textContent=ad.graded_items+' 题已终评 · 教师修正 '+(ad.adjusted_items||0)+' 题';
+  }else{
+    $('kpiAdoptRate').innerHTML='—';
+    $('kpiAdoptText').textContent='尚无终评数据';
+  }
+
+  const tb=$('dashExamRows');
+  const exams=d.exams||[];
+  if(!exams.length){
+    tb.innerHTML='<tr><td colspan="6" class="small muted" style="padding:14px">暂无考试场次，先去新建一场吧</td></tr>';
+  }else{
+    tb.innerHTML=exams.map(e=>{
+      const total=+e.attempt_count||0, rev=+e.reviewed_count||0;
+      const pct=total?Math.round(rev/total*100):0;
+      const pc=pct>=100?'ok':(pct>0?'':'warn');
+      let badge,btn;
+      if(e.status==='published'){badge='<span class="badge ok">已发布</span>';btn='<button class="btn sm" data-dash="score:'+e.id+'">查看成绩</button>';}
+      else if(+e.pending_count>0){badge='<span class="badge warn">待复核 '+e.pending_count+'</span>';btn='<button class="btn sm" data-dash="grade:'+e.id+'">去复核</button>';}
+      else if(total>0){badge='<span class="badge">待发布</span>';btn='<button class="btn sm" data-dash="score:'+e.id+'">去发布</button>';}
+      else{badge='<span class="badge">采集中</span>';btn='<button class="btn sm" data-dash="scan:'+e.id+'">去扫描</button>';}
+      return '<tr>'
+        +'<td data-label="考试场次"><b>'+esc(e.name)+'</b><div class="small muted">'+(e.part_count||0)+' 大题 · 满分 '+scoreNum(e.full_score)+' · '+(e.question_count||0)+' 题'+(e.subject?' · '+esc(e.subject):'')+'</div></td>'
+        +'<td data-label="班级">'+esc(e.grade_class||'—')+'</td>'
+        +'<td class="num" data-label="份数">'+total+'</td>'
+        +'<td data-label="进度"><div class="progress '+pc+'"><i style="width:'+pct+'%"></i></div><div class="small muted num">'+rev+' / '+total+'</div></td>'
+        +'<td data-label="状态">'+badge+'</td>'
+        +'<td class="num" data-label="操作">'+btn+'</td>'
+        +'</tr>';
+    }).join('');
+  }
+
+  const todos=d.todos||[];
+  $('todoBadge').textContent=todos.length;
+  $('todoBadge').style.display=todos.length?'':'none';
+  $('todoList').innerHTML=todos.length?todos.map((t,i)=>
+    (i?'<div class="hr" style="margin:2px 0"></div>':'')
+    +'<div class="spread"><div><div style="font-weight:600">'+esc(t.title)+'</div>'
+    +'<div class="small muted">'+esc(t.desc)+'</div></div>'
+    +'<button class="btn sm" data-dash="'+t.screen+':'+(t.exam_id||'')+'">'+(t.screen==='score'?'发布':'处理')+'</button></div>'
+  ).join(''):'<div class="small muted">暂无待处理事项</div>';
+}
+/* 工作台按钮跳转：把选中的考试场次带到对应页面 */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-dash]');
+  if(!b)return;
+  const parts=String(b.dataset.dash).split(':');
+  const scr=parts[0], id=parts[1]||'';
+  if(scr==='grade'){ rvExamId=id; go('grade'); }
+  else if(scr==='score'){ scoreExamId=id?+id:null; go('score'); }
+  else if(scr==='scan'){ const sel=document.getElementById('scExam'); if(sel&&id)sel.value=id; go('scan'); }
+  else go(scr);
+});
 
 /* ---------- 成绩统计与发布（对接后端 statistics / attempts） ---------- */
 let scoreExamId=null, scoreFull=100, scoreAttempts=[], scoreStat=null;
@@ -2741,16 +2958,21 @@ document.getElementById('scoreExport').addEventListener('click',async()=>{
   if(!scoreExamId){ toast('请先选择考试场次'); return; }
   try{
     const res=await apiClient.get('/api/statistics/exam/'+scoreExamId+'/export.xlsx');
-    const rows=res.rows||[];
-    const csv=['学号,姓名,状态,总分,发布时间']
-      .concat(rows.map(r=>[r.student_no,r.student_name,r.attempt_status,r.total_score==null?'':r.total_score,r.published_at||'']
-        .map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(','))).join('\r\n');
+    const qs=res.questions||[],rows=res.rows||[];
+    const cell=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;
+    const qLabel=q=>(q.part?('第'+q.part+'部分'):'')+'第'+q.q_no+'题';
+    const csv=[
+      ['学号','姓名','状态'].concat(qs.map(qLabel)).concat(['总分','发布时间']).map(cell).join(','),
+      ['','','满分'].concat(qs.map(q=>q.per_score)).concat([qs.reduce((s,q)=>s+(q.per_score||0),0),'']).map(cell).join(','),
+    ].concat(rows.map(r=>[r.student_no,r.student_name,r.attempt_status]
+      .concat(qs.map((_,i)=>r.scores&&r.scores[i]!=null?r.scores[i]:''))
+      .concat([r.total_score==null?'':r.total_score,r.published_at||'']).map(cell).join(','))).join('\r\n');
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
     a.download=(res.exam_name||'成绩汇总')+'.csv';
     a.click();
     URL.revokeObjectURL(a.href);
-    toast('已导出 '+rows.length+' 行（后端接口当前返回 JSON，已转存为 CSV；未绑定学生的答卷不在其中）');
+    toast('已导出 '+rows.length+' 行 × '+qs.length+' 题得分（未绑定学生的答卷不在其中）');
   }catch(err){ toast('导出失败：'+err.message); }
 });
 
@@ -2805,6 +3027,7 @@ document.getElementById('testLlm').addEventListener('click',async()=>{
   }
 });
 llmLoad();
+
 /* ---------- 答题卡模板编辑器：框选 + 四角异形微调 + 区域属性 + 背景图保存 ---------- */
 (function(){
   const tplSvg=document.getElementById('tplSvg'),
@@ -3890,12 +4113,12 @@ function scRotateLandscape(canvas){
   ctx.drawImage(canvas,-canvas.width/2,-canvas.height/2);
   return out;
 }
-/* 按模板 regions 归一化坐标切割，并按 part+qno 合并；binarUrl 为预处理产出的二值图，仅客观题切图使用 */
-async function scCutByTemplate(dataUrl,template,binarUrl){
+/* 按模板 regions 归一化坐标切割，并按 part+qno 合并；binarUrl 为预处理产出的二值图，客观题切图默认使用，binAll 时主观题也改用二值图 */
+async function scCutByTemplate(dataUrl,template,binarUrl,binAll){
   const img=await scImgFromDataUrl(dataUrl);
   let binImg=null;
   if(binarUrl){try{binImg=await scImgFromDataUrl(binarUrl);}catch(e){binImg=null;}}
-  const srcOf=(type)=>(binImg&&(type||'')==='choice')?binImg:img;
+  const srcOf=(type)=>{ const t=(type||''); if(!binImg)return img; if(t==='choice'||binAll)return binImg; return img; };
   let regions=template&&template.regions||[];
   if(typeof regions==='string'){try{regions=JSON.parse(regions);}catch(e){regions=[];}}
   const groups={};
@@ -3906,16 +4129,17 @@ async function scCutByTemplate(dataUrl,template,binarUrl){
     (groups[key]=groups[key]||[]).push(r);
   });
   const crops=[];
-  // 学生信息切片（涂黑学号 + 手写学校/班级/姓名），单独标记供后端识别绑定
+  // 学生信息切片（涂黑学号 + 手写学校/班级/姓名），单独标记供后端识别绑定；二值范围开启时同样吃二值图
   if(studentRegions.length){
+    const stuSrc=srcOf('student');
     const pieces=studentRegions.map(r=>{
-      const sx=Math.max(0,Math.round(parseFloat(r.x)*img.naturalWidth));
-      const sy=Math.max(0,Math.round(parseFloat(r.y)*img.naturalHeight));
-      let sw=Math.max(1,Math.round(parseFloat(r.w)*img.naturalWidth));
-      let sh=Math.max(1,Math.round(parseFloat(r.h)*img.naturalHeight));
-      sw=Math.min(sw,img.naturalWidth-sx);sh=Math.min(sh,img.naturalHeight-sy);
+      const sx=Math.max(0,Math.round(parseFloat(r.x)*stuSrc.naturalWidth));
+      const sy=Math.max(0,Math.round(parseFloat(r.y)*stuSrc.naturalHeight));
+      let sw=Math.max(1,Math.round(parseFloat(r.w)*stuSrc.naturalWidth));
+      let sh=Math.max(1,Math.round(parseFloat(r.h)*stuSrc.naturalHeight));
+      sw=Math.min(sw,stuSrc.naturalWidth-sx);sh=Math.min(sh,stuSrc.naturalHeight-sy);
       const c=document.createElement('canvas');c.width=sw;c.height=sh;
-      c.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
+      c.getContext('2d').drawImage(stuSrc,sx,sy,sw,sh,0,0,sw,sh);
       return c;
     });
     let merged=scMergeCanvases(pieces);
@@ -3991,11 +4215,51 @@ async function scAdd(files){
       id:seqBase+i+1,file:fileName,card:tplName,mode,groupId,role,groupTag,
       time:scNewTime(),stage:0,pct:0,state:'pending',
       templateId:tplObj&&tplObj.id||null,
+      srcFile:f,tpl:tplObj, // 重试时复用原始采集件，免重新拍照
       sheetId:null,attemptId:null,score:null,total:null,items:null,engine:null,error:null
     };
     scItems.push(it);
     scRenderQueue();
     await scProcess(it,f,tplObj);
+  }
+}
+/* 预处理固定开关：扫描页不再暴露逐项开关，链序见 image-preprocess.js */
+const PREP_DEFAULTS={perspective:true,deskew:true,trim:true,enhance:false,binarize:true};
+/* 整卡一次性提交 AI 识别并按 part+qno 核对写分；接口幂等，失败可重跑覆盖旧结果 */
+async function scSubmitRecognize(it){
+  it.aiStart=Date.now();
+  scRenderRow(it);
+  const aiReq=apiClient.post(`/api/scans/sheets/${it.sheetId}/recognize`,{});
+  it.aiTick=setInterval(()=>{ if(it.state==='running')scRenderRow(it); },1000);
+  let ai;
+  try { ai=await aiReq; }
+  finally { clearInterval(it.aiTick); it.aiTick=null; }
+  it.total=ai.total;it.full=ai.fullScore;it.items=ai.items;it.engine=ai.engine;
+  it.studentInfo=ai.studentInfo||null;
+  it.score=ai.items.map(x=>{
+    const tag=(x.part||'')+'/'+(x.q_no||'');
+    return tag+':'+(x.correct===true?'✓':(x.correct===false?'✗':x.score));
+  }).join(' ');
+}
+/* 队列行重试：切图已入库只重跑 AI 识别；尚未落库则整条流程重跑 */
+async function scRetry(it){
+  if(it.state==='running')return;
+  if(it.sheetId){
+    it.state='running';it.pct=62;it.stage=3;it.error=null;scRenderRow(it);
+    try{
+      await scSubmitRecognize(it);
+      it.pct=100;it.stage=SC_STAGES.length;it.state='done';scRenderRow(it);
+      scCheckAllDone();
+    }catch(e){
+      it.state='error';it.error=e.message;it.pct=100;scRenderRow(it);
+      toast('第 '+it.id+' 张重试失败: '+e.message);
+      scCheckAllDone();
+    }
+  }else if(it.srcFile){
+    it.state='pending';it.pct=0;it.stage=0;it.error=null;scRenderRow(it);
+    scProcess(it,it.srcFile,it.tpl);
+  }else{
+    toast('第 '+it.id+' 张的原始采集件已丢失，请重新拍摄');
   }
 }
 /* 单张卡的真实流水线：切割合并 → 保存 → 一次性提交 AI 识别 → 写分 */
@@ -4022,17 +4286,26 @@ async function scProcess(it,file,template){
       if(template&&template.sample_image_key){
         try{const sim=await scImgFromDataUrl(template.sample_image_key);aspect=sim.naturalWidth/sim.naturalHeight;}catch(e){}
       }
-      const prep=await YsnpImagePreprocess.prepare(dataUrl,{
-        perspective:document.getElementById('scAutoPerspective').checked,
-        deskew:document.getElementById('scAutoDeskew').checked,
-        trim:document.getElementById('scAutoTrim').checked,
-        enhance:document.getElementById('scAutoEnhance').checked,
-        binarize:document.getElementById('scAutoBinarize').checked,
+      const popts=Object.assign({},PREP_DEFAULTS,{
         aspect:aspect,
+        keepCrop:true,
         // 模板背景图存在时把实拍配准回模板坐标系，残余平移会让切图错半行
-        templateBg:document.getElementById('scAutoRegister').checked?((template&&template.sample_image_key)||null):null
+        templateBg:(template&&template.sample_image_key)||null,
+        // 调试面板保存的后处理参数（算法与阈值）按需并入
+        ...(document.getElementById('dApply')&&document.getElementById('dApply').checked?tuneQueueOpts():{})
       });
+      // 高拍仪拍摄时沿用取景框实时识别的纸张边界，跳过重复检测（quad 在采集帧像素空间，需带 quadSize 换算）
+      if(file&&file.quad&&file.quad.quad&&file.quad.quad.length===4){
+        popts.quad=file.quad.quad; popts.quadSize={w:file.quad.w,h:file.quad.h};
+        popts.maxSide=3400;
+      }
+      // 拍照模式原图维持设备原生像素不降采样，保住手写字迹密度供 OCR
+      if(file&&file.src==='photo')popts.maxSide=Math.max(3400,+file.w||0,+file.h||0);
+      const prep=await YsnpImagePreprocess.prepare(dataUrl,popts);
       dataUrl=prep.image;
+      it.quadSrc=popts.quad?(prep.method==='manual+refine'?'取景+重检':'取景框'):'自动';
+      // 采集溯源：拍照模式原图尺寸 vs 视频帧原图尺寸，悬停队列方框可见
+      it.rawShot=(file.src==='photo'?'拍照':'视频帧')+(file.w&&file.h?' '+file.w+'×'+file.h:'');
       it.prepAngle=prep.angle;
       it.prepPerspective=prep.perspective;
       it.prepTrim=prep.trim;
@@ -4041,10 +4314,12 @@ async function scProcess(it,file,template){
       // 二值图只喂客观题切图，主观题仍用增强灰度，避免淡铅笔痕被阈值吃掉
       it.prepBinar=prep.binar||null;
       it.prepBinarMethod=prep.binarMethod;
+      // 裁切图留档：纸缘裁切拉正图（清纸/配准前），仅供溯源
+      it.cropImg=prep.crop||null;
     }
 
-    // 按模板切割 + 同 part+qno 合并
-    const crops=await scCutByTemplate(dataUrl,template,it.prepBinar);
+    // 按模板切割 + 同 part+qno 合并（切图二值范围跟调试面板走，开启后全部切片吃二值图）
+    const crops=await scCutByTemplate(dataUrl,template,it.prepBinar,tuneRead().dBinAll==='all');
     if(!crops.length) throw new Error('模板没有可判分的答题区域');
     const stuCrop=crops.find(c=>c.type==='student');
     it.stuImg=stuCrop?stuCrop.image:null;
@@ -4053,26 +4328,15 @@ async function scProcess(it,file,template){
     // 保存切图
     const saved=await apiClient.post(`/api/scans/sessions/${scSessionId}/sheets`,{
       student_no:'',template_id:it.templateId,card_no:it.groupId||1,
-      original_image:dataUrl,crops:crops
+      original_image:dataUrl,crops:crops,
+      crop_image:it.cropImg||null
     });
     it.sheetId=saved.sheetId;it.attemptId=saved.attemptId;
     it.pct=62;it.stage=3;scRenderRow(it);await scPause(120);
 
-    // 一次性提交该卡的切图给 AI 识别并按 part+qno 核对写分
-    it.aiStart=Date.now();
-    scRenderRow(it);
-    const aiReq=apiClient.post(`/api/scans/sheets/${it.sheetId}/recognize`,{});
-    it.aiTick=setInterval(()=>{ if(it.state==='running')scRenderRow(it); },1000);
-    let ai;
-    try { ai=await aiReq; }
-    finally { clearInterval(it.aiTick); it.aiTick=null; }
+    // 一次性提交该卡的切图给 AI 识别（上游抖动失败时队列行可点重试）
+    await scSubmitRecognize(it);
     it.pct=100;it.stage=SC_STAGES.length;it.state='done';
-    it.total=ai.total;it.full=ai.fullScore;it.items=ai.items;it.engine=ai.engine;
-    it.simulated=ai.simulated;it.aiError=ai.aiError;it.studentInfo=ai.studentInfo||null;
-    it.score=ai.items.map(x=>{
-      const tag=(x.part||'')+'/'+(x.q_no||'');
-      return tag+':'+(x.correct===true?'✓':(x.correct===false?'✗':x.score));
-    }).join(' ');
     scRenderRow(it);
   }catch(e){
     clearInterval(it.aiTick);it.aiTick=null;
@@ -4087,9 +4351,9 @@ function scBoxTitle(it){
   if(it.state==='done'){
     const stu=it.studentInfo&&it.studentInfo.student_no?(' · '+it.studentInfo.student_no):'';
     const fix=[it.prepPerspective?'透视拉正':'',it.prepAngle?('倾'+it.prepAngle.toFixed(1)+'°'):'',it.prepTrim?'去黑边':'',it.prepReg?(it.prepRegistered?('配准'+Math.round(it.prepReg.score*100)+'%'):'配准不足'):''].filter(Boolean).join('·');
-    return '#'+it.id+' '+it.file+' · 判分完成 '+it.total+' / '+it.full+stu+' · '+(it.simulated?'模拟识别':it.engine)+(fix?(' · '+fix):'');
+    return '#'+it.id+' '+it.file+' · 判分完成 '+it.total+' / '+it.full+stu+' · '+it.engine+(fix?(' · '+fix):'')+(it.rawShot?(' · 原图'+it.rawShot):'')+(it.quadSrc?(' · '+it.quadSrc+'v'+(window.YsnpImagePreprocess&&YsnpImagePreprocess.VERSION||'?')):'');
   }
-  if(it.state==='error')return '#'+it.id+' '+it.file+' · 处理失败: '+it.error;
+  if(it.state==='error')return '#'+it.id+' '+it.file+' · 处理失败: '+it.error+'（悬停点 ↻ 重试）';
   if(it.state==='running')return '#'+it.id+' '+it.file+' · '+scStageLabel(it.stage)+' '+Math.round(it.pct)+'%'+(it.aiStart?(' · 已等待 '+Math.max(0,Math.round((Date.now()-it.aiStart)/1000))+' 秒（识别较慢，请勿关闭页面）'):'');
   return '#'+it.id+' '+it.file+' · 排队中';
 }
@@ -4120,6 +4384,7 @@ function scRenderQueue(){
     +`<span class="sc-box-no">${String(it.id).padStart(2,'0')}</span>`
     +`<span data-state>${scBoxState(it)}</span>`
     +`<i class="sc-box-bar" style="width:${it.state==='done'||it.state==='error'?100:Math.min(100,it.pct)}%"></i>`
+    +`<button class="sc-box-retry" data-scretry="${it.id}" title="重跑本卡 AI 识别（切图已入库，覆盖旧结果）">↻</button>`
     +`<button class="sc-box-x" data-scdelitem="${it.id}" title="移除">×</button></div>`).join('')+'</div>';
   document.getElementById('scProgress').textContent= scItems.length ? ('已采集 '+scItems.length+' 张') : '已采集 0 张';
 }
@@ -4147,7 +4412,11 @@ document.addEventListener('mouseover',e=>{
   move(e);scPred.onmousemove=move;
 });
 document.addEventListener('mouseout',e=>{if(e.target.closest('[data-pred]')){scPred.style.display='none';scPred.onmousemove=null;}});
-document.getElementById('scQueue').addEventListener('click',e=>{const d=e.target.closest('[data-scdelitem]');if(d){scItems=scItems.filter(x=>String(x.id)!==d.dataset.scdelitem);scRenderQueue();}});
+document.getElementById('scQueue').addEventListener('click',e=>{
+  const r=e.target.closest('[data-scretry]');
+  if(r){e.stopPropagation();const it=scItems.find(x=>String(x.id)===r.dataset.scretry);if(it)scRetry(it);return;}
+  const d=e.target.closest('[data-scdelitem]');if(d){scItems=scItems.filter(x=>String(x.id)!==d.dataset.scdelitem);scRenderQueue();}
+});
 
 const scFile=document.getElementById('scFile'),scDrop=document.getElementById('scDrop');
 document.getElementById('scPick').addEventListener('click',()=>scFile.click());
@@ -4158,10 +4427,11 @@ scFile.addEventListener('change',()=>{if(scFile.files.length)scAdd([...scFile.fi
 scDrop.addEventListener('drop',e=>{const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(fs.length)scAdd(fs);});
 /* ---------- 高拍仪本机直连（UVC / getUserMedia，画面不出浏览器） ---------- */
 const Cam={ stream:null, track:null, devices:[], live:false, actual:'', err:'', deviceId:'', res:'max', gap:'3',
-            shots:[], hold:[], burst:null, seq:0 };
-try{ const p=JSON.parse(localStorage.getItem('ysnp_cam')||'{}'); if(p&&typeof p==='object'){ Cam.deviceId=p.deviceId||''; Cam.res=p.res||'max'; Cam.gap=p.gap||'3'; } }catch(e){}
+            shots:[], hold:[], burst:null, seq:0, imgCap:null, photoW:0, photoH:0 };
+try{ const p=JSON.parse(localStorage.getItem('ysnp_cam')||'{}'); if(p&&typeof p==='object'){ Cam.deviceId=p.deviceId||''; Cam.res=(p.res&&p.res!=='max'&&p.res!=='a3300')?p.res:'max'; Cam.gap=p.gap||'3'; } }catch(e){}
 function camPrefSave(){ localStorage.setItem('ysnp_cam',JSON.stringify({deviceId:Cam.deviceId,res:Cam.res,gap:Cam.gap})); }
-const CAM_SIZE={ max:{width:{ideal:3264},height:{ideal:2448}}, '300':{width:{ideal:2592},height:{ideal:1944}} };
+const CAM_SIZE={ max:{width:{ideal:3264},height:{ideal:2448}}, '300':{width:{ideal:2592},height:{ideal:1944}},
+  '2048':{width:{ideal:2048},height:{ideal:1536}}, '1920':{width:{ideal:1920},height:{ideal:1080}}, '1600':{width:{ideal:1600},height:{ideal:1200}} };
 function camErrText(e){
   const n=(e&&e.name)||'';
   if(n==='NotAllowedError'||n==='PermissionDeniedError')return '浏览器拒绝了摄像头权限，请在地址栏权限设置中允许后重试';
@@ -4191,13 +4461,15 @@ function camRenderPanel(){
   const cc=document.getElementById('camConnect'); if(cc) cc.textContent=Cam.live?'重新连接':'连接设备';
   const shoot=document.getElementById('camShoot'); if(shoot) shoot.disabled=!Cam.live;
   const burst=document.getElementById('camBurst');
-  if(burst){ burst.disabled=!Cam.live; burst.textContent=Cam.burst?'停止连拍并入队':'开始连续拍摄'; }
+  if(burst){ burst.disabled=!Cam.live; burst.textContent=Cam.burst?'停止连拍':'连续拍摄'; }
   const state=document.getElementById('setCamState');
   if(state) state.textContent=Cam.live?('已连接 '+(Cam.actual||'')+'，可直接拍摄测试'):Cam.err||'未连接。高拍仪按 UVC 通用摄像头直连，画面不出本机。';
   const test=document.getElementById('setCamTest'); if(test) test.disabled=!Cam.live;
-  ['camDevice','setCamDevice'].forEach(id=>{ const s=document.getElementById(id); if(s&&Cam.deviceId)s.value=Cam.deviceId; });
-  ['camRes','setCamRes'].forEach(id=>{ const s=document.getElementById(id); if(s)s.value=Cam.res; });
-  ['camBurstGap','setCamGap'].forEach(id=>{ const s=document.getElementById(id); if(s)s.value=Cam.gap; });
+  const dev=document.getElementById('camDevice'); if(dev&&Cam.deviceId)dev.value=Cam.deviceId;
+  const res=document.getElementById('camRes'); if(res)res.value=Cam.res;
+  const gap=document.getElementById('camBurstGap'); if(gap)gap.value=Cam.gap;
+  const dbgPanel=document.getElementById('camDbg');
+  if(dbgPanel&&!dbgPanel.hidden){ camDbgHw(); const g=document.getElementById('camDbgGrab'); if(g)g.disabled=!Cam.live; }
 }
 function camRenderThumbs(){
   const box=document.getElementById('camThumbs'), cnt=document.getElementById('camCount');
@@ -4211,18 +4483,95 @@ async function camListDevices(){
   try{ const all=await navigator.mediaDevices.enumerateDevices();
        Cam.devices=all.filter(d=>d.kind==='videoinput');
   }catch(e){ return; }
-  ['camDevice','setCamDevice'].forEach(id=>{
-    const sel=document.getElementById(id); if(!sel)return;
+  const sel=document.getElementById('camDevice'); if(sel){
     sel.innerHTML='<option value="">— 选择高拍仪设备 —</option>'+Cam.devices.map((d,i)=>
       `<option value="${esc(d.deviceId)}">${esc(d.label||('视频设备 '+(i+1)))}</option>`).join('');
     if(Cam.deviceId) sel.value=Cam.deviceId;
-  });
+  }
 }
 function camStop(){
-  if(Cam.burst){ clearInterval(Cam.burst); Cam.burst=null; }
+  if(Cam.burst){ Cam.burst.stop=true; if(Cam.burst.timer)clearTimeout(Cam.burst.timer); }
   if(Cam.stream) Cam.stream.getTracks().forEach(t=>{ try{t.stop();}catch(e){} });
-  Cam.stream=null; Cam.track=null; Cam.live=false; Cam.actual='';
+  Cam.stream=null; Cam.track=null; Cam.live=false; Cam.actual=''; Cam.imgCap=null;
   const v=document.getElementById('camVideo'); if(v) v.srcObject=null;
+  camQuadStop();
+}
+/* 实时纸张边界：取景期间定期抽帧跑四角检测，把边界框叠在画面上 */
+var CamQ={timer:null,busy:false,fc:null,sm:null};
+function camQuadModalOn(){ const m=document.getElementById('camModal'); return m&&m.classList.contains('on'); }
+function camQuadStop(){
+  if(CamQ.timer){ clearTimeout(CamQ.timer); CamQ.timer=null; }
+  CamQ.last=null; CamQ.sm=null;
+  const ov=document.getElementById('camQuadOv');
+  if(ov){ ov.style.display='none'; const g=ov.getContext('2d'); if(g)g.clearRect(0,0,ov.width,ov.height); }
+  const hint=document.getElementById('camQuadHint'); if(hint) hint.classList.remove('on');
+}
+function camQuadStart(){
+  if(CamQ.timer){ clearTimeout(CamQ.timer); CamQ.timer=null; }
+  if(!Cam.live||!camQuadModalOn()) return;
+  CamQ.timer=setTimeout(function(){ camQuadTick().then(camQuadStart).catch(camQuadStart); },420);
+}
+/* 取景框防抖：两帧吻合才上框；死区内不动；小漂移 EMA 跟随；
+   大幅变化（挪纸/换卡）立即跳过去；偶发漏检保持旧框不闪没 */
+function camQuadStable(q,w,h){
+  let S=CamQ.sm;
+  if(!S||S.w!==w||S.h!==h) S=CamQ.sm={quad:null,pend:null,miss:0,w:w,h:h};
+  const ref=Math.max(w,h);
+  const shift=(a,b)=>{let mx=0;for(let i=0;i<4;i++)mx=Math.max(mx,Math.hypot(a[i][0]-b[i][0],a[i][1]-b[i][1]));return mx;};
+  if(!q){
+    if(!S.quad) return null;
+    if(++S.miss<=4) return S.quad;
+    S.quad=null; S.pend=null; return null;
+  }
+  S.miss=0;
+  if(!S.quad){
+    if(!S.pend){ S.pend=q; return null; }
+    if(shift(q,S.pend)>ref*0.05){ S.pend=q; return null; }
+    S.quad=S.pend.map((p,i)=>[(p[0]+q[i][0])/2,(p[1]+q[i][1])/2]);
+    S.pend=null;
+    return S.quad;
+  }
+  const d=shift(q,S.quad);
+  if(d>ref*0.06){ S.quad=q; return q; }
+  if(d<ref*0.01) return S.quad;
+  S.quad=S.quad.map((p,i)=>[p[0]+(q[i][0]-p[0])*0.25,p[1]+(q[i][1]-p[1])*0.25]);
+  return S.quad;
+}
+async function camQuadTick(){
+  const v=document.getElementById('camVideo'), ov=document.getElementById('camQuadOv');
+  if(!v||!ov||!Cam.live||!v.videoWidth||!camQuadModalOn()) return;
+  if(CamQ.busy) return; CamQ.busy=true;
+  try{
+    const cap=700; let w=v.videoWidth,h=v.videoHeight; const s=Math.min(1,cap/Math.max(w,h));
+    w=Math.max(2,Math.round(w*s)); h=Math.max(2,Math.round(h*s));
+    if(!CamQ.fc) CamQ.fc=document.createElement('canvas');
+    const fc=CamQ.fc; fc.width=w; fc.height=h;
+    fc.getContext('2d').drawImage(v,0,0,w,h);
+    let det=null;
+    try{ det=YsnpImagePreprocess.detectQuadAuto(fc,{detector:(typeof tuneRead==='function'?tuneRead().dDet:'auto')}); }catch(e){}
+    let q=(det&&det.quad&&det.quad.length===4)?det.quad.map(p=>[p[0]*(det.scale||1),p[1]*(det.scale||1)]):null;
+    // 预览叠画就用吸附后的紧框，所见即所得（正式处理里 prepare 会再吸一次，幂等）
+    if(q){ try{ q=YsnpImagePreprocess.snapQuadEdges(fc,q,{}); }catch(e){} }
+    const raw=q;
+    q=camQuadStable(q,w,h);
+    // 新鲜度只认真实检出帧：漏检保持期不刷新时间戳，拍摄时过期自动回退重检
+    if(raw) CamQ.last={quad:q,w:w,h:h,t:Date.now()};
+    const ar=w/h; let dw,dh;
+    if(v.clientWidth/v.clientHeight>ar){ dh=v.clientHeight; dw=dh*ar; } else { dw=v.clientWidth; dh=dw/ar; }
+    ov.width=w; ov.height=h;
+    ov.style.width=Math.round(dw)+'px'; ov.style.height=Math.round(dh)+'px';
+    const g=ov.getContext('2d'); g.clearRect(0,0,w,h);
+    if(q){
+      g.strokeStyle='#3b82f6'; g.lineWidth=Math.max(2,w/240); g.setLineDash([w/40,w/70]);
+      g.beginPath(); q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.closePath(); g.stroke();
+      g.setLineDash([]);
+      q.forEach(p=>{ g.fillStyle='#fff'; g.beginPath(); g.arc(p[0],p[1],Math.max(3,w/130),0,7); g.fill();
+        g.strokeStyle='#3b82f6'; g.lineWidth=Math.max(1.5,w/320); g.stroke(); });
+    }
+    const hint=document.getElementById('camQuadHint');
+    if(hint){ hint.textContent=q?('已识别纸张边界 · '+(det.method||'')):'未识别到纸张边界，摆正答题卡再拍'; hint.classList.add('on'); }
+    ov.style.display='';
+  } finally { CamQ.busy=false; }
 }
 async function camConnect(deviceId){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
@@ -4262,20 +4611,109 @@ async function camConnect(deviceId){
   const st=Cam.track&&Cam.track.getSettings?Cam.track.getSettings():{};
   if(st.deviceId) Cam.deviceId=st.deviceId;
   Cam.actual=(st.width||(v&&v.videoWidth)||'?')+'×'+(st.height||(v&&v.videoHeight)||'?');
+  await camPhotoProbe();
+  Cam.actual+=Cam.imgCap?(' · 拍照'+Cam.photoW+'×'+Cam.photoH):' · 无拍照模式';
   await camListDevices();
-  camPrefSave(); camRenderAll();
+  camPrefSave(); camRenderAll(); camQuadStart();
   return true;
 }
 function camGrab(){
   const v=document.getElementById('camVideo');
   if(!Cam.live||!v||!v.videoWidth) return null;
-  let w=v.videoWidth,h=v.videoHeight; const cap=2600;
+  let w=v.videoWidth,h=v.videoHeight; const cap=5200;
   if(w>cap){ h=Math.round(h*cap/w); w=cap; }
   const c=document.createElement('canvas'); c.width=w; c.height=h;
   c.getContext('2d').drawImage(v,0,0,w,h);
   return c.toDataURL('image/jpeg',0.9);
 }
 function camFlash(){ const f=document.getElementById('camFlash'); if(!f)return; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+/* ---------- 拍照模式采集（ImageCapture takePhoto 走设备静态图像档，拿视频流给不了的最高档） ---------- */
+const CAM_SHOT_TIMEOUT=8000;
+var camToastLast=0;
+function camToastOnce(msg){ const n=Date.now(); if(n-camToastLast<4000)return; camToastLast=n; toast(msg); }
+function blobToDataURL(b){ return new Promise(function(res,rej){
+  const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error||new Error('照片读取失败')); r.readAsDataURL(b); }); }
+async function camPhotoProbe(){
+  Cam.imgCap=null; Cam.photoW=0; Cam.photoH=0;
+  if(!Cam.track||typeof ImageCapture!=='function') return;
+  try{
+    const ic=new ImageCapture(Cam.track);
+    const caps=await ic.getPhotoCapabilities();
+    const iw=caps&&caps.imageWidth, ih=caps&&caps.imageHeight;
+    if(!iw||iw.max==null||!ih||ih.max==null) return;
+    Cam.imgCap=ic; Cam.photoW=Math.round(iw.max); Cam.photoH=Math.round(ih.max);
+  }catch(e){ Cam.imgCap=null; }
+}
+function camPhotoTarget(){
+  if(!Cam.imgCap) return null;
+  if(Cam.res==='max') return {w:Cam.photoW,h:Cam.photoH};
+  const s=CAM_SIZE[Cam.res];
+  return (s&&s.width)?{w:s.width.ideal,h:s.height.ideal}:null;
+}
+/* 取景框换算到照片像素空间：拍照幅面与预览不一致（>3%）时弃用取景框，让预处理全图自动检测 */
+function camQuadForPhoto(pw,ph){
+  const L=CamQ.last, v=document.getElementById('camVideo');
+  if(!L||!v||!v.videoWidth||Date.now()-L.t>1500) return null;
+  const ar=L.w/L.h;
+  if(!ar||Math.abs(pw/ph-ar)/ar>0.03) return null;
+  return {quad:L.quad.map(p=>[p[0]*pw/L.w,p[1]*ph/L.h]),w:pw,h:ph};
+}
+async function camPhotoGrab(){
+  const t=camPhotoTarget();
+  let timer=null;
+  try{
+    const blob=await Promise.race([
+      Cam.imgCap.takePhoto(t?{imageWidth:t.w,imageHeight:t.h}:undefined),
+      new Promise(function(_,rej){ timer=setTimeout(()=>rej(new Error('拍照超时')),CAM_SHOT_TIMEOUT); })
+    ]);
+    if(!blob||!blob.size) throw new Error('拍照返回空数据');
+    const bmp=await createImageBitmap(blob);
+    try{ return {dataUrl:await blobToDataURL(blob),w:bmp.width,h:bmp.height}; }
+    finally{ try{bmp.close();}catch(e){} }
+  } finally { if(timer)clearTimeout(timer); }
+}
+/* 完整照片：原图按取景样式叠画纸张边界蓝框，随卡入库供复核回看 */
+function camAnnotate(dataUrl,quad){
+  return new Promise(function(res,rej){
+    const im=new Image();
+    im.onload=()=>{
+      try{
+        const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight;
+        const g=c.getContext('2d'); g.drawImage(im,0,0);
+        if(quad&&quad.quad&&quad.quad.length===4){
+          const q=quad.quad,W=c.width;
+          g.strokeStyle='#3b82f6'; g.lineWidth=Math.max(2,W/240); g.setLineDash([W/40,W/70]);
+          g.beginPath(); q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.closePath(); g.stroke(); g.setLineDash([]);
+          q.forEach(p=>{ g.fillStyle='#fff'; g.beginPath(); g.arc(p[0],p[1],Math.max(3,W/130),0,7); g.fill();
+            g.strokeStyle='#3b82f6'; g.lineWidth=Math.max(1.5,W/320); g.stroke(); });
+        }
+        res(c.toDataURL('image/jpeg',0.92));
+      }catch(e){ rej(e); }
+    };
+    im.onerror=()=>rej(new Error('原图解码失败'));
+    im.src=dataUrl;
+  });
+}
+/* 统一出片：拍照模式优先，任一环节失败该张退回视频抽帧，拍摄不中断 */
+async function camShotPack(){
+  let s=null;
+  if(Cam.imgCap){
+    try{
+      const ph=await camPhotoGrab();
+      s={dataUrl:ph.dataUrl,name:camName(),quad:camQuadForPhoto(ph.w,ph.h),src:'photo',w:ph.w,h:ph.h};
+    }catch(e){ camToastOnce('拍照失败，本张退回预览帧：'+((e&&e.message)||e)); }
+  }
+  if(!s){
+    const dataUrl=camGrab();
+    if(!dataUrl) return null;
+    const vv=document.getElementById('camVideo');
+    let vw=vv&&vv.videoWidth||0,vh=vv&&vv.videoHeight||0;
+    if(vw>5200){ vh=Math.round(vh*5200/vw); vw=5200; }
+    s={dataUrl,name:camName(),quad:camQuadForGrab(),src:'video',w:vw,h:vh};
+  }
+  try{ s.annot=await camAnnotate(s.dataUrl,s.quad); }catch(e){}
+  return s;
+}
 function camName(){ Cam.seq++; return '高拍仪_'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'_'+String(Cam.seq).padStart(3,'0')+'.jpg'; }
 function camNeedScan(){
   const examSel=document.getElementById('scExam');
@@ -4283,82 +4721,242 @@ function camNeedScan(){
   if(!currentScMode){ toast('请先选择扫描模式'); go('scan'); return false; }
   return true;
 }
-function camOpen(){ const m=document.getElementById('camModal'); if(!m)return; m.classList.add('on'); camRenderPanel(); if(!Cam.live) camConnect(); }
+function camOpen(){ const m=document.getElementById('camModal'); if(!m)return; m.classList.add('on'); camRenderPanel(); if(!Cam.live) camConnect(); else camQuadStart(); }
 function camCloseModal(){ if(Cam.burst) camBurstStop(); const m=document.getElementById('camModal'); if(m)m.classList.remove('on'); camStop(); Cam.err=''; camRenderAll(); }
-function camShootOnce(){
+async function camShootOnce(){
   if(!camNeedScan())return;
-  const dataUrl=camGrab();
-  if(!dataUrl){ toast('取景未就绪，请确认画面已出现后再拍'); return; }
-  const name=camName(); Cam.shots.push({dataUrl,name}); camFlash(); camRenderThumbs();
-  scAdd([{dataUrl,name}]);
-  toast('高拍仪已拍摄 1 张，后台开始处理');
+  camFlash();
+  const s=await camShotPack();
+  if(!s){ toast('取景未就绪，请确认画面已出现后再拍'); return; }
+  Cam.shots.push({dataUrl:s.annot||s.dataUrl,name:s.name}); camRenderThumbs();
+  scAdd([s]);
+  toast('高拍仪已拍摄 1 张（'+(s.src==='photo'?'拍照模式':'视频帧')+'），后台开始处理');
 }
-function camBurstShot(){
-  const dataUrl=camGrab();
-  if(!dataUrl) return;
-  const name=camName(); Cam.shots.push({dataUrl,name}); Cam.hold.push({dataUrl,name});
-  camFlash(); camRenderThumbs();
-  if(Cam.hold.length>=40){ toast('单次连拍已达 40 张上限，自动停止并入队'); camBurstStop(); }
+async function camBurstLoop(){
+  const b=Cam.burst;
+  while(b&&!b.stop){
+    const t0=performance.now();
+    let s=null;
+    try{ s=await camShotPack(); }catch(e){}
+    if(Cam.burst!==b) return;
+    if(s){ Cam.shots.push({dataUrl:s.annot||s.dataUrl,name:s.name}); Cam.hold.push(s); camFlash(); camRenderThumbs();
+      if(Cam.hold.length>=40){ toast('单次连拍已达 40 张上限，自动停止并入队'); break; } }
+    const wait=b.interval-(performance.now()-t0);
+    if(wait>0&&!b.stop) await new Promise(res=>{ b.timer=setTimeout(res,wait); });
+  }
+  camBurstFinish();
 }
 function camBurstStart(){
   if(!camNeedScan())return;
   Cam.hold=[];
-  camBurstShot();
-  Cam.burst=setInterval(camBurstShot,Math.max(1,+Cam.gap||3)*1000);
+  Cam.burst={stop:false,timer:null,interval:Math.max(1,+Cam.gap||3)*1000};
   camRenderPanel();
   toast('连续拍摄中：每换一张卡自动拍下一张');
+  camBurstLoop();
 }
 function camBurstStop(){
-  if(Cam.burst){ clearInterval(Cam.burst); Cam.burst=null; }
+  if(Cam.burst){ Cam.burst.stop=true; if(Cam.burst.timer)clearTimeout(Cam.burst.timer); }
+}
+function camBurstFinish(){
+  Cam.burst=null;
   const frames=Cam.hold; Cam.hold=[];
   camRenderPanel();
   if(!frames.length){ toast('已停止连续拍摄，本次未攒到画面'); return; }
-  scAdd(frames.map(f=>({dataUrl:f.dataUrl,name:f.name})));
+  scAdd(frames);
   toast('连续拍摄 '+frames.length+' 张，已按顺序入队处理');
 }
 function camBurstToggle(){ if(Cam.burst) camBurstStop(); else camBurstStart(); }
-function camTestShot(){
-  const dataUrl=camGrab();
-  if(!dataUrl){ toast('取景未就绪，请先点「连接设备」'); return; }
+async function camTestShot(){
+  const s=await camShotPack();
+  if(!s){ toast('取景未就绪，请先点「连接设备」'); return; }
   const img=document.getElementById('setCamThumb');
-  if(img){ img.src=dataUrl; img.style.display=''; }
-  toast('已拍摄 1 张测试图，未加入阅卷队列');
+  if(img){ img.src=s.dataUrl; img.style.display=''; }
+  toast('已拍摄 1 张测试图（'+(s.src==='photo'?'拍照模式':'视频帧')+'），未加入阅卷队列');
 }
 /* 取景窗事件 */
 const camModalEl=document.getElementById('camModal');
 if(camModalEl){
   camModalEl.addEventListener('click',e=>{ if(e.target===camModalEl) camCloseModal(); });
   document.getElementById('camClose').addEventListener('click',camCloseModal);
-  document.getElementById('camConnect').addEventListener('click',()=>camConnect());
+  document.getElementById('camConnect').addEventListener('click',async()=>{
+    const ok=await camConnect();
+    toast(ok?('高拍仪已连接 · '+Cam.actual):('连接失败：'+Cam.err));
+  });
   document.getElementById('camShoot').addEventListener('click',camShootOnce);
   document.getElementById('camBurst').addEventListener('click',camBurstToggle);
   document.getElementById('camDevice').addEventListener('change',e=>{ Cam.deviceId=e.target.value; camPrefSave(); camConnect(e.target.value); });
   document.getElementById('camRes').addEventListener('change',e=>{ Cam.res=e.target.value; camPrefSave(); if(Cam.live) camConnect(); });
   document.getElementById('camBurstGap').addEventListener('change',e=>{
     Cam.gap=e.target.value; camPrefSave(); camRenderPanel();
-    if(Cam.burst){ clearInterval(Cam.burst); Cam.burst=setInterval(camBurstShot,Math.max(1,+Cam.gap||3)*1000); }
+    if(Cam.burst) Cam.burst.interval=Math.max(1,+Cam.gap||3)*1000;
   });
 }
 /* 顶部与扫描页入口 */
 document.addEventListener('click',e=>{ if(e.target.closest('[data-cam-btn]')) camOpen(); });
-document.getElementById('scCapture').addEventListener('click',async()=>{ if(!Cam.live && !await camConnect())return; camShootOnce(); });
-document.getElementById('scCaptureAll').addEventListener('click',async()=>{ if(Cam.burst){ camBurstStop(); return; } if(!Cam.live && !await camConnect())return; camBurstStart(); });
-/* 个人设置里的设备与拍摄参数 */
-const setCamConnectBtn=document.getElementById('setCamConnect');
-if(setCamConnectBtn){
-  setCamConnectBtn.addEventListener('click',async()=>{
-    const ok=await camConnect();
-    toast(ok?('高拍仪已连接 · '+Cam.actual):('连接失败：'+Cam.err));
-  });
-  document.getElementById('setCamTest').addEventListener('click',camTestShot);
-  document.getElementById('setCamDevice').addEventListener('change',e=>{ Cam.deviceId=e.target.value; camPrefSave(); if(Cam.live) camConnect(e.target.value); });
-  document.getElementById('setCamRes').addEventListener('change',e=>{ Cam.res=e.target.value; camPrefSave(); if(Cam.live) camConnect(); });
-  document.getElementById('setCamGap').addEventListener('change',e=>{
-    Cam.gap=e.target.value; camPrefSave(); camRenderPanel();
-    if(Cam.burst){ clearInterval(Cam.burst); Cam.burst=setInterval(camBurstShot,Math.max(1,+Cam.gap||3)*1000); }
+document.getElementById('scCaptureCam').addEventListener('click',camOpen);
+/* 取景窗内的拍摄测试 */
+document.getElementById('setCamTest').addEventListener('click',camTestShot);
+camRenderAll();
+
+/* ---------- 高拍仪调试面板（硬件参数 + 拍摄图后处理调参） ---------- */
+const Dbg={ src:null, timer:null, running:false, dirty:false, hwInit:null, srcCam:false, srcQuad:null, srcW:0, srcH:0 };
+const TUNE_DEF={ dClean:false, dShadow:false, dSplit:false, dApply:true, dBinAll:'choice', dDet:'docscan', dAspect:'auto', dBin:'sauvola',
+  dLvW:100, dLvI:100,
+  dWWhite:100, dWTol:11, dWScale:12, dWExpo:78, dWColor:70, dWInk:24, dWProt:80, dWCons:60,
+  dBRad:30, dBK:0.2, dADiv:35, dAC:15 };
+const DBG_ASPECTS={ a4p:210/297, a4l:297/210, a3l:420/297, a3p:297/420 };
+const dbgEl=(id)=>document.getElementById(id);
+function tuneRead(){ const o={}; Object.keys(TUNE_DEF).forEach(k=>{ const el=dbgEl(k); if(!el)return; o[k]=el.type==='checkbox'?el.checked:(el.tagName==='SELECT'?el.value:+el.value); }); return o; }
+function tuneSave(){ try{ localStorage.setItem('ysnp_tune2',JSON.stringify(tuneRead())); }catch(e){} }
+function tuneLoad(){
+  let p=null; try{ p=JSON.parse(localStorage.getItem('ysnp_tune2')||'null'); }catch(e){}
+  Object.keys(TUNE_DEF).forEach(k=>{ const el=dbgEl(k); if(!el)return;
+    const v=p&&p[k]!=null?p[k]:TUNE_DEF[k];
+    if(el.type==='checkbox')el.checked=!!v; else el.value=v; });
+}
+function tuneOpts(){
+  const t=tuneRead();
+  const o={ clean:t.dClean, shadow:t.dShadow, method:t.dBin, radius:t.dBRad, k:t.dBK,
+    adaptiveDiv:t.dADiv, adaptiveC:t.dAC, lvWhite:t.dLvW, lvInk:t.dLvI,
+    wpWhite:t.dWWhite, wpTol:t.dWTol, wpScale:t.dWScale, wpExposure:t.dWExpo,
+    wpColor:t.dWColor, wpInk:t.dWInk, wpProtect:t.dWProt, wpConsistency:t.dWCons };
+  if(t.dDet!=='auto') o.detector=t.dDet;
+  if(t.dAspect && t.dAspect!=='auto') o.aspect=DBG_ASPECTS[t.dAspect];
+  if(t.dSplit) o.split=true;
+  return o;
+}
+// 队列只吃算法与阈值：幅面必须跟模板走（切图归一化坐标依赖），双页拆分由扫描页流程决定
+function tuneQueueOpts(){ const o=tuneOpts(); delete o.split; delete o.aspect; return o; }
+function dbgSyncOutputs(){ Array.prototype.forEach.call(document.querySelectorAll('#camDbg input[type=range]'), r=>{ const out=r.nextElementSibling; if(out)out.textContent=(+r.value)%1?(+r.value).toFixed(2):r.value; });
+  const ada=tuneRead().dBin==='adaptive'; dbgEl('dDivRow').classList.toggle('off',!ada); dbgEl('dCRow').classList.toggle('off',!ada); }
+function dbgRun(){
+  if(!Dbg.src) return;
+  const stat=dbgEl('camDbgStat'); Dbg.running=true; Dbg.dirty=false;
+  stat.textContent='处理中…';
+  // 相机来源直接沿用取景框刚识别的纸张边界拉正；本机图片仍走自动检测
+  const opts=Object.assign({ perspective:true, deskew:true, trim:true, enhance:true, binarize:true }, tuneOpts());
+  if(Dbg.srcCam&&Dbg.srcQuad&&Dbg.srcQuad.quad&&Dbg.srcQuad.quad.length===4){ opts.quad=Dbg.srcQuad.quad; opts.quadSize={w:Dbg.srcQuad.w,h:Dbg.srcQuad.h}; opts.maxSide=Math.max(3400,Dbg.srcW||Dbg.srcQuad.w,Dbg.srcH||Dbg.srcQuad.h); } else { delete opts.quad; delete opts.quadSize; delete opts.maxSide; }
+  const t0=performance.now();
+  YsnpImagePreprocess.prepare(Dbg.src,opts).then(res=>{
+    dbgEl('dImgSrc').src=Dbg.src; dbgEl('dImgSrc').style.display='block';
+    dbgEl('dImgMain').src=res.image; dbgEl('dImgMain').style.display='block';
+    const b=dbgEl('dImgBin'); b.src=res.binar||''; b.style.display=res.binar?'block':'none';
+    stat.textContent=Math.round(performance.now()-t0)+'ms · 原图'+(Dbg.srcW||'?')+'×'+(Dbg.srcH||'?')+' → '+res.width+'×'+res.height+' · '+(res.method||'未拉正')+(res.binarMethod?' · '+res.binarMethod:'')+(res.registered?' · 已配准':'')+(opts.quad?' · 取景边界':'');
+    Dbg.running=false; if(Dbg.dirty) dbgSchedule();
+  }).catch(e=>{ stat.textContent='出错：'+((e&&e.message)||e); Dbg.running=false; if(Dbg.dirty) dbgSchedule(); });
+}
+function dbgSchedule(){ if(Dbg.timer)clearTimeout(Dbg.timer); Dbg.timer=setTimeout(()=>{ if(Dbg.running){Dbg.dirty=true;return;} dbgRun(); },260); }
+/* 把取景框最新识别的边界换算到 camGrab 全分辨率像素坐标，连同该像素空间尺寸供裁剪换算 */
+function camQuadForGrab(){
+  const L=CamQ.last, v=document.getElementById('camVideo');
+  if(!L||!v||!v.videoWidth||Date.now()-L.t>1500) return null;
+  let gw=Math.min(v.videoWidth,5200), gh=v.videoHeight;
+  if(v.videoWidth>5200) gh=Math.round(gh*5200/v.videoWidth);
+  const s=gw/L.w;
+  return {quad:L.quad.map(p=>[p[0]*s,p[1]*s]), w:gw, h:gh};
+}
+const HW_NAMES={ brightness:'亮度', contrast:'对比度', saturation:'饱和度', sharpness:'锐度', zoom:'变焦', pan:'平移', tilt:'俯仰',
+  whiteBalanceMode:'白平衡模式', exposureMode:'曝光模式', focusMode:'对焦模式' };
+function dbgApplyHw(p,v){
+  const t=Cam.track; if(!t) return;
+  t.applyConstraints({advanced:[{[p]:v}]}).catch(()=>{
+    const row=dbgEl('camDbgHw').querySelector('[data-p="'+p+'"]');
+    if(row){ row.style.opacity=.45; row.title='设备拒绝该参数'; }
   });
 }
-camRenderAll();
+function camDbgHw(){
+  const box=dbgEl('camDbgHw'); if(!box) return;
+  const t=Cam.track;
+  if(!t||!t.getCapabilities){ box.innerHTML='<div class="camdbg-empty">当前未连接设备，或浏览器不支持参数读取。</div>'; return; }
+  let caps={},st={}; try{ caps=t.getCapabilities()||{}; st=t.getSettings()||{}; }catch(e){}
+  Dbg.hwInit={};
+  const rows=[];
+  ['brightness','contrast','saturation','sharpness','zoom','pan','tilt'].forEach(p=>{
+    const c=caps[p]; if(!c||typeof c!=='object'||c.min==null||c.max==null||c.max<=c.min)return;
+    const cur=st[p]!=null?st[p]:c.min; Dbg.hwInit[p]=cur;
+    rows.push('<div class="dr" data-p="'+p+'"><label>'+HW_NAMES[p]+'</label>'+
+      '<input type="range" min="'+c.min+'" max="'+c.max+'" step="'+(c.step||1)+'" value="'+cur+'" data-hw="'+p+'">'+
+      '<output>'+cur+'</output></div>');
+  });
+  ['whiteBalanceMode','exposureMode','focusMode'].forEach(p=>{
+    const c=caps[p]; if(!Array.isArray(c)||c.length<2)return;
+    const cur=st[p]||c[c.length-1]; Dbg.hwInit[p]=cur;
+    rows.push('<div class="dr" data-p="'+p+'"><label>'+HW_NAMES[p]+'</label><select data-hw="'+p+'">'+
+      c.map(m=>'<option value="'+esc(m)+'"'+(m===cur?' selected':'')+'>'+esc(String(m))+'</option>').join('')+
+      '</select><output></output></div>');
+  });
+  box.innerHTML=rows.length?rows.join(''):'<div class="camdbg-empty">该设备未暴露可调硬件参数（UVC 常见，属正常）。</div>';
+  box.querySelectorAll('[data-hw]').forEach(el=>{
+    const p=el.dataset.hw; let tmr=null;
+    el.addEventListener('input',()=>{
+      const out=el.parentElement.querySelector('output'); if(out)out.textContent=el.value;
+      if(tmr)clearTimeout(tmr);
+      tmr=setTimeout(()=>dbgApplyHw(p,el.type==='range'?+el.value:el.value),140);
+    });
+  });
+}
+function camDbgOpen(on){
+  const panel=dbgEl('camDbg'); panel.hidden=!on;
+  dbgEl('camDbgToggle').textContent=on?'收起调试':'调试面板';
+  if(!on){ return; }
+  dbgEl('camDbgGrab').disabled=!Cam.live;
+  camDbgHw(); dbgSyncOutputs();
+  if(Dbg.src) dbgRun();
+}
+const camDbgToggleBtn=dbgEl('camDbgToggle');
+if(camDbgToggleBtn){
+  tuneLoad();
+  camDbgToggleBtn.addEventListener('click',()=>camDbgOpen(dbgEl('camDbg').hidden));
+  dbgEl('camDbgHwReset').addEventListener('click',()=>{
+    if(!Dbg.hwInit||!Cam.track){ toast('尚未连接设备'); return; }
+    Object.keys(Dbg.hwInit).forEach(p=>dbgApplyHw(p,Dbg.hwInit[p]));
+    camDbgHw(); toast('已恢复连接时的硬件参数');
+  });
+  dbgEl('camDbgGrab').addEventListener('click',async()=>{ const s=await camShotPack(); if(!s)return;
+    Dbg.src=s.dataUrl; Dbg.srcCam=true; Dbg.srcQuad=s.quad||camQuadForGrab(); Dbg.srcW=s.w||0; Dbg.srcH=s.h||0; dbgRun(); });
+  dbgEl('camDbgFile').addEventListener('click',()=>dbgEl('camDbgInput').click());
+  dbgEl('camDbgInput').addEventListener('change',e=>{
+    const f=e.target.files&&e.target.files[0]; if(!f)return;
+    const fr=new FileReader(); fr.onload=()=>{ Dbg.src=fr.result; Dbg.srcCam=false; Dbg.srcQuad=null; Dbg.srcW=0; Dbg.srcH=0; dbgRun(); }; fr.readAsDataURL(f);
+  });
+  dbgEl('camDbgReset').addEventListener('click',()=>{
+    Object.keys(TUNE_DEF).forEach(k=>{ const el=dbgEl(k); if(!el)return;
+      if(el.type==='checkbox')el.checked=TUNE_DEF[k]; else el.value=TUNE_DEF[k]; });
+    tuneSave(); dbgSyncOutputs(); dbgSchedule();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#camDbg input, #camDbg select'),el=>{
+    if(el.dataset.hw!==undefined)return;
+    const ev=el.type==='checkbox'||el.tagName==='SELECT'?'change':'input';
+    el.addEventListener(ev,()=>{ dbgSyncOutputs(); tuneSave(); if(el.id==='dBin')return dbgRun(); dbgSchedule(); });
+  });
+  dbgSyncOutputs();
+  /* 预览图点击查看大图：滚轮缩放、拖拽平移、双击 1:1 */
+  document.body.appendChild(dbgEl('dbgZoom')); /* 屏幕切换的 transform 会成为 fixed 包含块，挂到 body 上规避 */
+  const ZS={scale:1,x:0,y:0};
+  const zImg=dbgEl('dbgZoomImg'), zStage=dbgEl('dbgZoomStage');
+  function zApply(){ zImg.style.transform='translate('+ZS.x+'px,'+ZS.y+'px) scale('+ZS.scale+')';
+    dbgEl('dbgZoomInfo').textContent=(zImg.naturalWidth||'?')+'×'+(zImg.naturalHeight||'?')+' · '+Math.round(ZS.scale*100)+'%'; }
+  function zFit(){ ZS.scale=1;ZS.x=0;ZS.y=0;zApply(); }
+  function z11(){ if(!zImg.naturalWidth) return; const box=zImg.getBoundingClientRect(); const fitW=box.width/ZS.scale;
+    ZS.x=0;ZS.y=0;ZS.scale=Math.min(16,Math.max(.2,fitW?zImg.naturalWidth/fitW:1)); zApply(); }
+  function zOpen(imgEl,title){ if(!imgEl.src.startsWith('data:'))return;
+    zImg.src=imgEl.src; dbgEl('dbgZoomTitle').textContent=title;
+    dbgEl('dbgZoom').classList.add('on'); ZS.scale=1;ZS.x=0;ZS.y=0;
+    zImg.onload=zFit; zApply(); }
+  ['dImgSrc|原图','dImgMain|处理后','dImgBin|二值'].forEach(spec=>{ const [id,t]=spec.split('|');
+    dbgEl(id).addEventListener('click',function(){ if(this.style.display!=='none') zOpen(this,t); }); });
+  dbgEl('dbgZoomClose').addEventListener('click',()=>dbgEl('dbgZoom').classList.remove('on'));
+  dbgEl('dbgZoomFit').addEventListener('click',zFit);
+  dbgEl('dbgZoom11').addEventListener('click',z11);
+  zStage.addEventListener('wheel',e=>{ e.preventDefault();
+    ZS.scale=Math.min(16,Math.max(.2,ZS.scale*Math.pow(1.2,-e.deltaY/120))); zApply(); },{passive:false});
+  zStage.addEventListener('dblclick',z11);
+  let zDrag=null;
+  zStage.addEventListener('pointerdown',e=>{ zDrag={x:e.clientX,y:e.clientY,ox:ZS.x,oy:ZS.y}; zStage.classList.add('drag'); zStage.setPointerCapture(e.pointerId); });
+  zStage.addEventListener('pointermove',e=>{ if(!zDrag)return; ZS.x=zDrag.ox+e.clientX-zDrag.x; ZS.y=zDrag.oy+e.clientY-zDrag.y; zApply(); });
+  zStage.addEventListener('pointerup',()=>{ zDrag=null; zStage.classList.remove('drag'); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape')dbgEl('dbgZoom').classList.remove('on'); });
+}
 document.getElementById('scClear').addEventListener('click',()=>{scItems=[];scSessionId=null;scPred.style.display='none';scRenderQueue();toast('已清空处理队列');});
 
 document.getElementById('scFinish').addEventListener('click',()=>{toast('进入教师复核环节');go('grade');});

@@ -3,7 +3,7 @@
  * 对应原型：阅卷复核（scr-grade）
  */
 const express = require('express');
-const { readAsDataUrl } = require('../services/image-store');
+const { readAsDataUrl, removeImage } = require('../services/image-store');
 
 function createSheetsRouter(adapter) {
   const router = express.Router();
@@ -429,6 +429,146 @@ function createSheetsRouter(adapter) {
       });
     } catch (err) {
       console.error('[sheets] review error:', err);
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // ── 人工修正学生信息：upsert 名单 + 绑定答题卡与答卷 + 回写识别记录 ──
+  router.put('/:sheetId/student', async (req, res) => {
+    try {
+      const sheetId = Number(req.params.sheetId);
+      const schoolId = req.schoolId;
+      const no = String(req.body.student_no || '').trim();
+      const name = String(req.body.name || '').trim();
+      const cls = String(req.body.class_name || '').trim();
+      const dept = String(req.body.school || '').trim();
+      if (!no) return res.status(400).json({ error: '学号不能为空' });
+
+      const sheet = await adapter.one(
+        `SELECT sh.id, sh.exam_id, sh.attempt_id, e.school_id
+         FROM sheets sh
+         INNER JOIN exams e ON e.id = sh.exam_id
+         WHERE sh.id = ? AND e.school_id = ?`,
+        [sheetId, schoolId]
+      );
+      if (!sheet) return res.status(404).json({ error: '答题卡不存在' });
+
+      let stu = await adapter.one(
+        'SELECT * FROM students WHERE school_id = ? AND student_no = ?',
+        [schoolId, no]
+      );
+      if (stu) {
+        await adapter.run('UPDATE students SET name = ?, class_name = ? WHERE id = ?', [
+          name || stu.name,
+          cls || stu.class_name,
+          stu.id,
+        ]);
+      } else {
+        const r = await adapter.run(
+          'INSERT INTO students (school_id, student_no, name, class_name) VALUES (?, ?, ?, ?)',
+          [schoolId, no, name || no, cls || null]
+        );
+        stu = { id: r.lastId };
+      }
+
+      await adapter.run('UPDATE sheets SET student_id = ? WHERE id = ?', [stu.id, sheetId]);
+      if (sheet.attempt_id) {
+        await adapter.run('UPDATE exam_attempt SET student_id = ? WHERE id = ?', [stu.id, sheet.attempt_id]);
+      }
+      await adapter.run('INSERT OR IGNORE INTO exam_students (exam_id, student_id) VALUES (?, ?)', [
+        sheet.exam_id,
+        stu.id,
+      ]);
+
+      // 回写最近一条 student_info 识别记录，保证重进复核与首读冻结沿用教师修正值
+      const recRows = await adapter.all(
+        `SELECT r.id, r.raw FROM recognitions r
+         INNER JOIN crops c ON c.id = r.crop_id
+         WHERE c.sheet_id = ? ORDER BY r.id`,
+        [sheetId]
+      );
+      let target = null;
+      for (const x of recRows) {
+        try {
+          const d = JSON.parse(x.raw || '{}');
+          if (d.kind === 'student_info') target = { id: x.id, data: d };
+        } catch (e) { /* 非 JSON 忽略 */ }
+      }
+      if (target) {
+        Object.assign(target.data, {
+          student_no: no,
+          name: name || target.data.name,
+          school: dept || target.data.school,
+          class_name: cls || target.data.class_name,
+          bound: true,
+          manual: true,
+        });
+        await adapter.run('UPDATE recognitions SET raw = ? WHERE id = ?', [JSON.stringify(target.data), target.id]);
+      } else {
+        const stuCrop = await adapter.one(
+          `SELECT id FROM crops WHERE sheet_id = ? AND box LIKE '%"type":"student"%' ORDER BY id DESC LIMIT 1`,
+          [sheetId]
+        );
+        if (stuCrop) {
+          const raw = JSON.stringify({
+            kind: 'student_info',
+            student_no: no,
+            name: name || no,
+            school: dept,
+            class_name: cls,
+            bound: true,
+            manual: true,
+          });
+          await adapter.run(
+            `INSERT INTO recognitions (crop_id, channel, raw, confidence, engine_version) VALUES (?, 'multimodal', ?, 1, '人工修正')`,
+            [stuCrop.id, raw]
+          );
+        }
+      }
+
+      res.json({ success: true, student: { id: stu.id, student_no: no, name, class_name: cls } });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // ── 删除答题卡：级联删库记录（crops/score_items/annotations 随外键级联）并清理落盘图片 ──
+  router.delete('/:sheetId', async (req, res) => {
+    try {
+      const sheetId = Number(req.params.sheetId);
+      const schoolId = req.schoolId;
+
+      const sheet = await adapter.one(
+        `SELECT sh.id, sh.attempt_id, sh.original_key, sh.rectified_key,
+                sh.full_key, sh.raw_key, sh.crop_key
+         FROM sheets sh
+         INNER JOIN exams e ON e.id = sh.exam_id
+         WHERE sh.id = ? AND e.school_id = ?`,
+        [sheetId, schoolId]
+      );
+      if (!sheet) return res.status(404).json({ error: '答题卡不存在' });
+
+      const cropRows = await adapter.all('SELECT image_key FROM crops WHERE sheet_id = ?', [sheetId]);
+
+      await adapter.run('DELETE FROM sheets WHERE id = ?', [sheetId]);
+
+      // 一卡一人建答卷：该答卷不再有任何卡时一并删除，避免成绩列表残留空行
+      if (sheet.attempt_id) {
+        const remain = await adapter.one(
+          'SELECT COUNT(*) AS c FROM sheets WHERE attempt_id = ?',
+          [sheet.attempt_id]
+        );
+        if (remain && Number(remain.c) === 0) {
+          await adapter.run('DELETE FROM exam_attempt WHERE id = ?', [sheet.attempt_id]);
+        }
+      }
+
+      [sheet.original_key, sheet.rectified_key, sheet.full_key, sheet.raw_key, sheet.crop_key]
+        .concat(cropRows.map((c) => c.image_key))
+        .forEach(removeImage);
+
+      res.json({ success: true });
+    } catch (err) {
       res.status(500).json({ error: err.message });
     }
   });

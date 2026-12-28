@@ -66,12 +66,19 @@ async function startServer() {
     res.json({ status: 'ready', model: 'qwen-vl-max', channel: 'multimodal' });
   });
 
+  // 5.1 项目版本号：供前端底栏展示，读取 package.json
+  const pkg = require('./package.json');
+  app.get('/api/version', (req, res) => {
+    res.json({ version: pkg.version });
+  });
+
   // 6. API 路由前缀与鉴权中间件
   const authMiddleware = (req, res, next) => {
     if (
       req.path.startsWith('/api/auth/login') ||
       req.path === '/healthz' ||
       req.path === '/readyz' ||
+      req.path === '/api/version' ||
       (req.method === 'GET' && (req.path === '/' || req.path === '/admin' || req.path.endsWith('.html') || req.path.startsWith('/docs/')))
     ) {
       return next();

@@ -133,7 +133,7 @@ function createScansRouter(adapter) {
       if (!session) return res.status(404).json({ error: '扫描会话不存在' });
 
       const examId = session.exam_id;
-      const { student_no, template_id, card_no, original_image } = req.body;
+      const { student_no, template_id, card_no, original_image, crop_image } = req.body;
       let crops = Array.isArray(req.body.crops) ? req.body.crops : [];
 
       // 题库：用于把 crop 的 part+qno 绑定到具体题目
@@ -158,9 +158,12 @@ function createScansRouter(adapter) {
       const savedCrops = [];
       const sheetId = await adapter.transaction(async (tx) => { const adapter = tx;
         // 落盘原图
-        let originalKey = null, rectifiedKey = null;
+        let originalKey = null, rectifiedKey = null, cropKey = null;
         const savedOriginal = saveImage(original_image, 'sheet_orig');
         if (savedOriginal) { originalKey = savedOriginal.key; rectifiedKey = savedOriginal.key; }
+        // 纸缘裁切拉正图（清纸/配准前），复核溯源用
+        const savedCrop = crop_image ? saveImage(crop_image, 'sheet_crop') : null;
+        if (savedCrop) cropKey = savedCrop.key;
 
         // 建 attempt（单卡单人；后续可人工 rebind）
         const att = await adapter.run(
@@ -172,9 +175,9 @@ function createScansRouter(adapter) {
 
         // 建 sheet
         const sh = await adapter.run(
-          `INSERT INTO sheets (exam_id, attempt_id, card_no, template_id, student_id, original_key, rectified_key, status)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 'segmented')`,
-          [examId, attemptId, card_no || 1, template_id || null, studentId, originalKey, rectifiedKey]
+          `INSERT INTO sheets (exam_id, attempt_id, card_no, template_id, student_id, original_key, rectified_key, crop_key, status)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'segmented')`,
+          [examId, attemptId, card_no || 1, template_id || null, studentId, originalKey, rectifiedKey, cropKey]
         );
         const newSheetId = sh.lastId;
 
@@ -268,23 +271,42 @@ function createScansRouter(adapter) {
       const studentCrop = allCropMeta.find(c => c.type === 'student') || null;
       const cropMeta = allCropMeta.filter(c => c.type !== 'student');
 
-      // ① 并行触发学生信息识别与答题区 AI 判分，大幅缩短等待时间
-      const [studentInfoRes, ai] = await Promise.all([
-        studentCrop ? aiVision.recognizeStudentInfo({
-          adapter, teacherId, imageDataUrl: studentCrop.imageDataUrl,
-        }) : Promise.resolve(null),
-        aiVision.recognize({
-          adapter,
-          teacherId,
-          questions,
-          cropMeta,
-          sheetKey: 'sheet-' + sheetId,
-        })
-      ]);
+      // 首读即冻结：本卡已有读出学号/姓名的学生信息识别记录时直接复用，重跑不再重掷
+      let frozenStudent = null;
+      if (studentCrop) {
+        const fr = await adapter.one(
+          'SELECT raw, confidence, engine_version FROM recognitions WHERE crop_id = ? ORDER BY id DESC LIMIT 1',
+          [studentCrop.id]
+        );
+        if (fr) {
+          try {
+            const d = JSON.parse(fr.raw || '{}');
+            if (d.kind === 'student_info' && (d.student_no || d.name)) {
+              frozenStudent = {
+                student_no: d.student_no || '', name: d.name || '',
+                school: d.school || '', class_name: d.class_name || '', school_class: (d.school || '') + (d.class_name || ''),
+                recognized: d.recognized || '', confidence: fr.confidence || 0,
+                engine: fr.engine_version || 'frozen',
+                student_id: d.student_id || null, bound: !!d.bound,
+              };
+            }
+          } catch (e) { /* 记录损坏视为无冻结 */ }
+        }
+      }
+
+      // 学生信息切片与答题切图一次性提交 AI，要求 JSON 直出；首读冻结时不再提交学生信息切片
+      const ai = await aiVision.recognize({
+        adapter,
+        teacherId,
+        questions,
+        cropMeta,
+        studentCrop: frozenStudent ? null : studentCrop,
+      });
+      const studentInfoRes = frozenStudent || ai.studentInfo || null;
 
       let studentInfo = {
         student_no: '', name: '', school: '', class_name: '', school_class: '',
-        recognized: '', confidence: 0, simulated: false, engine: null,
+        recognized: '', confidence: 0, engine: null,
         student_id: null, bound: false,
       };
       if (studentInfoRes) {
@@ -344,6 +366,7 @@ function createScansRouter(adapter) {
                  student_answer: r.student_answer,
                  correct: r.correct,
                  question_id: r.question_id,
+                 ...(Array.isArray(r.lines) && r.lines.length ? { lines: r.lines } : {}),
                  ...(Array.isArray(r.errors) && r.errors.length ? { errors: r.errors } : {}),
                }),
                r.confidence, ai.engine]
@@ -370,6 +393,7 @@ function createScansRouter(adapter) {
             full: r.per_score,
             confidence: r.confidence,
             scoreSource: r.scoreSource || null,
+            lines: Array.isArray(r.lines) ? r.lines : [],
             errors: Array.isArray(r.errors) ? r.errors : [],
           });
         }
@@ -419,7 +443,7 @@ function createScansRouter(adapter) {
           `INSERT INTO audit_logs (school_id, actor_id, action, entity, entity_id, after)
            VALUES (?, ?, ?, ?, ?, ?)`,
           [schoolId, teacherId, 'scan.ai_recognize', 'sheet', sheetId,
-           JSON.stringify({ engine: ai.engine, simulated: ai.simulated, items: ai.results.length, total,
+           JSON.stringify({ engine: ai.engine, items: ai.results.length, total,
                             student_no: studentInfo.student_no, student_id: studentInfo.student_id })]
         );
       });
@@ -434,8 +458,6 @@ function createScansRouter(adapter) {
         sheetId,
         attemptId: sheet.attempt_id,
         engine: ai.engine,
-        simulated: ai.simulated,
-        aiError: ai.error || null,
         items: scoreResults,
         total: fullScore.total,
         fullScore: sheet.full_score,
@@ -443,6 +465,7 @@ function createScansRouter(adapter) {
       });
     } catch (err) {
       console.error('[scans] recognize error:', err);
+      if (err.code === 'NO_API_KEY') return res.status(400).json({ error: err.message });
       res.status(500).json({ error: err.message });
     }
   });
