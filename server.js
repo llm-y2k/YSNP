@@ -24,8 +24,9 @@ async function startServer() {
   const PORT = process.env.PORT || 3000;
   const app = express();
 
-  app.use(express.json({ limit: '50mb' }));
-  app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+  // 落盘一律 PNG 无损，单卡请求体（原图+裁切图+切图 base64）比 JPEG 时代大 5 倍以上
+  app.use(express.json({ limit: '120mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '120mb' }));
 
   // 1. 初始化双驱动数据库适配器
   console.log(`[server] 正在初始化数据库适配器 (DB_DRIVER=${process.env.DB_DRIVER || 'sqlite'})...`);

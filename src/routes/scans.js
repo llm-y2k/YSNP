@@ -97,7 +97,7 @@ function createScansRouter(adapter) {
           }
 
           // 校验 original_key 防路径遍历
-          const rawKey = f.original_key || 'sheet_scan_' + Date.now() + '.jpg';
+          const rawKey = f.original_key || 'sheet_scan_' + Date.now() + '.png';
           if (!safeResolve(rawKey)) {
             throw new Error('非法的文件路径: ' + rawKey);
           }

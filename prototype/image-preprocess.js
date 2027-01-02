@@ -2726,14 +2726,15 @@
         if (opts.enhance) cv = enhanceCanvas(cv, opts);
         // 色阶微调只作用于展示图，不进二值化阈值链
         if (opts.lvWhite || opts.lvInk) cv = colorLevelsCanvas(cv, opts);
-        resObj.image = cv.toDataURL('image/jpeg', 0.92);
+        // 出图一律 PNG 无损：JPEG 会在增强后的灰度上再压一轮，块效应直接污染 OCR 与涂卡阈值
+        resObj.image = cv.toDataURL('image/png');
         resObj.width = cv.width;
         resObj.height = cv.height;
         // 二值化只额外产出一张纯黑白图：客观题（涂卡）用干净的二值切图，
         // 主观题仍用增强灰度图，避免手写铅笔淡痕被阈值吃掉。
         if (opts.binarize) {
           var bi = binarizeCanvas(raw, opts);
-          resObj.binar = bi.canvas.toDataURL('image/jpeg', 0.92);
+          resObj.binar = bi.canvas.toDataURL('image/png');
           resObj.binarMethod = bi.method;
           resObj.binarRadius = bi.radius;
         }
@@ -2882,7 +2883,7 @@
               result.method = found.method;
               result.size = size;
               // 纸缘裁切留档：清纸/配准/增强之前的拉正纸面原貌
-              if (opts.keepCrop) result.crop = image.toDataURL('image/jpeg', 0.92);
+              if (opts.keepCrop) result.crop = image.toDataURL('image/png');
               return finish();
             });
           });
@@ -2893,7 +2894,7 @@
   }
 
   global.YsnpImagePreprocess = {
-    VERSION: '20261227f',
+    VERSION: '20261229a',
     CONFIG: CONFIG,
     prepare: prepare,
     cvReady: cvReady,

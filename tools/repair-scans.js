@@ -197,6 +197,11 @@ async function main() {
   if (!input) { console.error('用法：node tools/repair-scans.js <高拍仪JPEG> [输出前缀]'); return 2; }
   const t0 = Date.now();
   const src = fs.readFileSync(input);
+  // 只实现了 baseline JPEG 解码；落盘改 PNG 后 data/uploads 里的新件不能直接喂进来
+  if (src[0] === 0x89 && src[1] === 0x50) {
+    console.error('本工具只解 JPEG，收到的是 PNG：' + input);
+    return 2;
+  }
   const before = require('crypto').createHash('sha256').update(src).digest('hex');
 
   const dec = decodeJpeg(src);
