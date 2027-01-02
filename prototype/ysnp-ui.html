@@ -1447,7 +1447,7 @@ td[data-label="进度"]{width:9.5rem}
     <div class="card-h"><div><h3>判分模型（全局个人设置）</h3><div class="sub">保存一次，自动应用于你后续所有考试场次</div></div><span class="badge ok" id="llmState">已连接</span></div>
 
     <div class="setrow">
-      <div><h4>多模态判分模型</h4><p>默认对接 DeepSeek 官方 API（deepseek-flash 支持图像理解），Key 在 platform.deepseek.com 获取</p></div>
+      <div><h4>多模态判分模型</h4><p>只需三项：Base URL · 模型名 · API Key。支持任意 OpenAI 兼容接口的视觉大模型或本地服务，协议差异由系统自动适配</p></div>
       <div class="col" style="gap:12px">
         <div class="grid3">
           <div class="field"><label>Base URL</label><input class="input" id="llmBase" value="https://api.deepseek.com"></div>
@@ -1562,7 +1562,7 @@ td[data-label="进度"]{width:9.5rem}
 <div class="toast" id="toast"></div>
 
 <script src="vendor/opencv/opencv.js"></script>
-<script src="image-preprocess.js?v=20261227f"></script>
+<script src="image-preprocess.js?v=20261229a"></script>
 <script>
 /* ---------- API 客户端与认证管理 ---------- */
 const apiClient = {
@@ -1993,7 +1993,7 @@ function syncConfirm(){
   const btn=g('nextStep');if(btn)btn.disabled=!sheetValid();
   cfModelLoad();
 }
-let cfModelCache=null,cfOcrCache=null;
+let cfModelCache=null;
 async function cfModelLoad(){
   const el=document.getElementById('cfModel');
   if(!el)return;
@@ -2002,13 +2002,8 @@ async function cfModelLoad(){
     try{ const r=await apiClient.get('/api/settings/llm'); cfModelCache=r.setting||{}; }
     catch(e){ cfModelCache={error:e.message}; }
   }
-  if(!cfOcrCache){
-    try{ const r=await apiClient.get('/api/settings/ocr'); cfOcrCache=r.setting||{}; }
-    catch(e){ cfOcrCache={}; }
-  }
-  const ocrOn=cfOcrCache.has_key&&cfOcrCache.enabled!==false;
   el.textContent=cfModelCache.error?('读取失败：'+cfModelCache.error)
-    :('全局个人设置 · '+(cfModelCache.model||'未配置')+(cfModelCache.has_key?'（已加密保存 API Key）':'（未配置 Key，AI 判分走确定性模拟）')+(ocrOn?' · OCR 转录已启用':''));
+    :('全局个人设置 · '+(cfModelCache.model||'未配置')+(cfModelCache.has_key?'（已加密保存 API Key）':'（未配置 Key，识别时将提示先到个人设置配置）'));
 }
 
 /* 学生名单：粘贴每行「学号 姓名 班级」，或从 CSV/TXT 导入 */
@@ -2394,7 +2389,9 @@ function answerCharLocal(s){ return String(s==null?'':s).replace(/[^A-Ea-e]/g,''
 
 /* ---------- 主观题错误红线标注 ----------
    新链路：模型直出的词框多为按行数臆造的均布网格（行 y 恒等距、甚至 y1<y2），
-   不可作坐标用；改以转录行号定位墨迹行带，行内按字符占比取词横向范围。
+   不可作坐标用。改为：自适应阈值墨迹掩码 + 多轮结构性去印刷横线 → 行带提取
+   （粘连拆分/印刷带与表头过滤）→ DP 按行距一致性对齐转录行 → 词边界全行搜词
+   （含连字符跨行与短语缩短回退）→ 带内列墨迹词段吸附横向范围 → 词底墨迹基线。
    旧数据：段级版式框（box+li+ln）框内墨迹细分；无框则整图墨迹行带兜底。 */
 function rvCropErrors(recogs){
   const seen=new Set(), out=[];
@@ -2482,6 +2479,300 @@ function rvWordSpan(lineText,word){
   return {f0:idx/t.length,f1:(idx+wd.length)/t.length};
 }
 
+/* ===== 新链路定位（经 24 张真卡离线实验台验证） ===== */
+
+/* 墨迹分析上下文：缩到 ≤1400 宽，纸面亮度分位数定自适应阈值；
+   印刷横线/下划线按结构去除——±win 行合成掩码找超宽长段（容忍倾斜断点），
+   段内只清竖向短连通的像素（横线笔画），保留穿过横线的粗竖笔（字母主干）。 */
+const rvInkCtxMap=(typeof WeakMap==='function')?new WeakMap():null;
+function rvInkCtx(img){
+  if(rvInkCtxMap){const c0=rvInkCtxMap.get(img);if(c0)return c0;}
+  const W=img.naturalWidth,H=img.naturalHeight;
+  const scale=Math.min(1,1400/W);
+  const w=Math.max(1,Math.round(W*scale)),h=Math.max(1,Math.round(H*scale));
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const cc=cv.getContext('2d',{willReadFrequently:true});
+  cc.drawImage(img,0,0,w,h);
+  const d=cc.getImageData(0,0,w,h).data;
+  const gs=[];
+  for(let i=0;i<w*h;i+=Math.max(1,Math.floor(w*h/20000)))gs.push(0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2]);
+  gs.sort((a,b)=>a-b);
+  const paper=gs.length?gs[Math.floor(gs.length*0.7)]:230;
+  const thr=Math.min(150,Math.max(90,paper*0.58));
+  const ink=new Uint8Array(w*h),rowInk=new Int32Array(h);
+  for(let y=0;y<h;y++){let n=0;
+    for(let x=0;x<w;x++){const o=(y*w+x)*4;
+      if(0.299*d[o]+0.587*d[o+1]+0.114*d[o+2]<thr){ink[y*w+x]=1;n++;}}
+    rowInk[y]=n;}
+  const ruledRows=[];
+  const passes=[[4,12,0.42],[3,20,0.3],[3,24,0.22]];
+  for(const ps of passes){
+    const win=ps[0],gapT=ps[1],runFrac=ps[2];
+    const runMin=Math.round(w*runFrac);
+    const comp=new Uint8Array(w);
+    let lastKill=-99;
+    for(let y=0;y<h;y++){
+      if(y-lastKill<6)continue;
+      comp.fill(0);
+      for(let yy=Math.max(0,y-win);yy<=Math.min(h-1,y+win);yy++)
+        for(let x=0;x<w;x++)if(ink[yy*w+x])comp[x]=1;
+      let runS=-1,runE=-1,lastInk=-99,bestS=-1,bestE=-1;
+      for(let x=0;x<=w;x++){
+        const on=x<w&&comp[x];
+        if(on){
+          if(runS<0||x-lastInk>gapT){if(runE-runS>bestE-bestS){bestS=runS;bestE=runE;}runS=x;}
+          runE=x;lastInk=x;
+        }
+      }
+      if(runE-runS>bestE-bestS){bestS=runS;bestE=runE;}
+      if(bestS<0||bestE-bestS<runMin)continue;
+      for(let yy=Math.max(0,y-win);yy<=Math.min(h-1,y+win);yy++){
+        let killed=0;
+        for(let x=bestS;x<=bestE;x++){
+          const o=yy*w+x;
+          if(!ink[o])continue;
+          let vr=1;
+          for(let dd=1;dd<=4&&yy-dd>=0&&ink[o-dd*w];dd++)vr++;
+          for(let dd=1;dd<=4&&yy+dd<h&&ink[o+dd*w];dd++)vr++;
+          if(vr<=3){ink[o]=0;rowInk[yy]--;killed++;}
+        }
+        if(killed>runMin*0.3&&ruledRows.indexOf(yy)<0)ruledRows.push(yy);
+      }
+      lastKill=y;
+    }
+    ruledRows.sort((a,b)=>a-b);
+  }
+  const out={w,h,scale,ink,rowInk,ruledRows};
+  if(rvInkCtxMap)rvInkCtxMap.set(img,out);
+  return out;
+}
+
+/* 行带提取：投影分段→合并→粘连带按投影谷拆分→印刷线带与表头区过滤。
+   minKeep=转录行数：表头过滤只在剩余带仍够对齐时生效，防止误删正文首行。 */
+function rvExtractBands(ctx,minKeep){
+  const w=ctx.w,h=ctx.h,ink=ctx.ink,rowInk=ctx.rowInk;
+  const ratio=y=>rowInk[y]/w;
+  const raw=[];let s=-1;
+  for(let y=0;y<=h;y++){
+    const on=y<h&&ratio(y)>0.01;
+    if(on&&s<0)s=y;
+    if(!on&&s>=0){raw.push([s,y-1]);s=-1;}
+  }
+  const merged=[];
+  for(const b of raw){
+    const last=merged[merged.length-1];
+    if(last&&b[0]-last[1]<=2)last[1]=b[1];else merged.push(b);
+  }
+  let bands=merged.filter(b=>b[1]-b[0]+1>=Math.max(4,Math.round(h*0.008)));
+  const hs=bands.map(b=>b[1]-b[0]+1).sort((a,b)=>a-b);
+  const medH=hs.length?hs[Math.floor(hs.length/2)]:10;
+  const splitTall=function st(b,depth){
+    const hh=b[1]-b[0]+1;
+    if(depth>2||hh<=medH*1.7)return [b];
+    let vy=-1,v=1e9;
+    for(let y=b[0]+Math.floor(hh*0.3);y<=b[1]-Math.floor(hh*0.3);y++)if(ratio(y)<v){v=ratio(y);vy=y;}
+    if(vy<0)return [b];
+    const left=[b[0],vy],right=[vy+1,b[1]];
+    if(left[1]-left[0]+1<medH*0.55||right[1]-right[0]+1<medH*0.55)return [b];
+    return st(left,depth+1).concat(st(right,depth+1));
+  };
+  bands=[].concat.apply([],bands.map(b=>splitTall(b,0)));
+  // 横线残余行（去线后仍 ≥12% 宽）不参与带 x 范围/填充统计，防印刷线撑宽正文带
+  const lineRow=new Uint8Array(h);
+  for(let y=0;y<h;y++)if(ratio(y)>0.12)lineRow[y]=1;
+  const info=[];
+  for(const b of bands){
+    let x0=w,x1=-1,inkN=0,ty0=-1,ty1=-1;
+    for(let y=b[0];y<=b[1];y++){
+      if(lineRow[y])continue;
+      if(ty0<0)ty0=y;
+      ty1=y;
+      for(let x=0;x<w;x++)if(ink[y*w+x]){inkN++;if(x<x0)x0=x;if(x>x1)x1=x;}
+    }
+    if(ty0<0)continue;
+    const bw=Math.max(1,x1-x0+1),bh=ty1-ty0+1;
+    info.push({y0:ty0,y1:ty1,x0:x0,x1:x1,bw:bw,bh:bh,fill:inkN/(bw*bh)});
+  }
+  if(!info.length)return [];
+  let maxW=1;info.forEach(i=>{if(i.bw>maxW)maxW=i.bw;});
+  const hs2=info.map(i=>i.bh).sort((a,b)=>a-b);
+  const medH2=hs2.length?hs2[Math.floor(hs2.length/2)]:10;
+  const kept=info.filter(i=>!(i.bh<medH2*0.55&&i.bw>maxW*0.75&&i.fill<0.3));
+  let use=kept.length>=Math.ceil(hs2.length*0.6)?kept:info;
+  if(ctx.ruledRows&&ctx.ruledRows.length>=2){
+    const firstRuled=ctx.ruledRows[0];
+    const below=use.filter(i=>i.y1>=firstRuled-medH2*0.7);
+    if(below.length>=(minKeep||0)&&below.length>=use.length-3)use=below;
+  }
+  return use.map(i=>({
+    y0:i.y0/ctx.scale,y1:i.y1/ctx.scale,x0:i.x0/ctx.scale,x1:i.x1/ctx.scale,
+    sy0:i.y0,sy1:i.y1,sx0:i.x0,sx1:i.x1,bh:i.bh,fill:i.fill}));
+}
+
+/* DP 对齐：从 B 个带按序选 L 个，代价=行距一致性+跳带惩罚+扁带惩罚。
+   行距基准只用正常高度的带取中位数，避免被扁带/行间插字拉偏。 */
+function rvAlignBands(bands,L){
+  const hss=bands.map(b=>b.sy1-b.sy0+1).sort((a,b)=>a-b);
+  const mh=hss.length?hss[Math.floor(hss.length/2)]:10;
+  const B=bands.length;
+  if(B<=L)return bands;
+  const c=bands.map(b=>(b.sy0+b.sy1)/2);
+  const tall=[];
+  bands.forEach((b,i)=>{if(b.sy1-b.sy0+1>=mh*0.5)tall.push(i);});
+  const diffs=[];
+  for(let k=1;k<tall.length;k++)diffs.push(c[tall[k]]-c[tall[k-1]]);
+  diffs.sort((a,b)=>a-b);
+  const gapMed=diffs.length?diffs[Math.floor(diffs.length/2)]:1;
+  const SKIP=0.25,INF=1e18;
+  let prev=new Float64Array(B);
+  const args=[];
+  let bestJ=-1;
+  for(let i=1;i<L;i++){
+    const cur=new Float64Array(B).fill(INF);
+    const arg=new Int32Array(B).fill(-1);
+    let best=INF;
+    for(let j=1;j<B;j++){
+      for(let jp=0;jp<j;jp++){
+        if(prev[jp]>=INF)continue;
+        const dev=(c[j]-c[jp])/gapMed;
+        const q=(bands[j].sy1-bands[j].sy0+1<mh*0.45)?0.6:0;
+        const cost=prev[jp]+(j-jp-1)*SKIP+(dev-1)*(dev-1)+q;
+        if(cost<cur[j]){cur[j]=cost;arg[j]=jp;}
+      }
+      if(cur[j]<best){best=cur[j];bestJ=j;}
+    }
+    args.push(arg);
+    prev=cur;
+  }
+  if(bestJ<0)return bands;
+  const sel=[bestJ];
+  let j=bestJ;
+  for(let k=L-2;k>=0;k--){j=args[k][j];sel.unshift(j);}
+  if(sel.some(x=>x<0))return bands;
+  return sel.map(j2=>bands[j2]);
+}
+
+function rvEscRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+
+/* 词边界优先匹配（is 不再命中 history）；loose 仅作最终回退 */
+function rvMatchInText(text,word,loose){
+  if(!text||!word) return -1;
+  const t=String(text).toLowerCase(),wd=String(word).toLowerCase().trim();
+  let m=null;
+  try{m=new RegExp('(?<![a-z0-9])'+rvEscRe(wd)+'(?![a-z0-9])').exec(t);}catch(err){m=null;}
+  if(m)return m.index;
+  return loose?t.indexOf(wd):-1;
+}
+
+/* 跨全部转录行搜词：词边界→连字符跨行拼接→逐 token 收缩短语→首/尾 token→宽松子串 */
+function rvSearchWord(lines,word){
+  let i;
+  for(i=0;i<lines.length;i++){
+    const idx=rvMatchInText(lines[i],word);
+    if(idx>=0)return {li:i,ci0:idx,ci1:idx+word.length};
+  }
+  for(i=0;i+1<lines.length;i++){
+    const a=lines[i],b=lines[i+1];
+    if(!/-[\s,.;]*$/.test(a))continue;
+    const joined=a.replace(/-[\s,.;]*$/,'')+b;
+    const idx=rvMatchInText(joined,word);
+    if(idx>=0)return {li:i,ci0:idx,ci1:idx+word.length,joinNext:true};
+  }
+  const toks=String(word).trim().split(/\s+/);
+  for(let drop=1;drop<toks.length;drop++){
+    const vars=[toks.slice(drop).join(' '),toks.slice(0,toks.length-drop).join(' ')];
+    for(const variant of vars)for(i=0;i<lines.length;i++){
+      const idx=rvMatchInText(lines[i],variant);
+      if(idx>=0)return {li:i,ci0:idx,ci1:idx+variant.length,fuzzy:true};
+    }
+  }
+  for(const tk of [toks[0],toks[toks.length-1]]){
+    if(tk.length<3)continue;
+    for(i=0;i<lines.length;i++){
+      const idx=rvMatchInText(lines[i],tk);
+      if(idx>=0)return {li:i,ci0:idx,ci1:idx+tk.length,fuzzy:true};
+    }
+  }
+  if(String(word).length>=4)for(i=0;i<lines.length;i++){
+    const idx=rvMatchInText(lines[i],word,true);
+    if(idx>=0)return {li:i,ci0:idx,ci1:idx+word.length,fuzzy:true};
+  }
+  return null;
+}
+
+/* 带内词段：列墨迹剖面按低墨列切开（忽略满宽横线行），合并 ≤2px 碎段 */
+function rvBandSegments(ctx,band){
+  const w=ctx.w,ink=ctx.ink;
+  const bw=band.sx1-band.sx0+1;
+  const skipRow=new Uint8Array(band.sy1-band.sy0+1);
+  for(let y=band.sy0;y<=band.sy1;y++){
+    let c=0;
+    for(let x=band.sx0;x<=band.sx1;x++)if(ink[y*w+x])c++;
+    if(c>bw*0.85)skipRow[y-band.sy0]=1;
+  }
+  const cols=[];
+  for(let x=band.sx0;x<=band.sx1;x++){
+    let n=0;
+    for(let y=band.sy0;y<=band.sy1;y++){if(skipRow[y-band.sy0])continue;if(ink[y*w+x])n++;}
+    cols.push({x:x,n:n});
+  }
+  const nz=cols.map(c=>c.n).filter(v=>v>0).sort((a,b)=>a-b);
+  const med=nz.length?nz[Math.floor(nz.length/2)]:2;
+  const cut=Math.max(1,Math.round(med*0.3));
+  const segs=[];let s2=-1;
+  for(let i=0;i<=cols.length;i++){
+    const on=i<cols.length&&cols[i].n>cut;
+    if(on&&s2<0)s2=i;
+    if(!on&&s2>=0){segs.push([cols[s2].x,cols[i-1].x]);s2=-1;}
+  }
+  const out=[];
+  for(const g of segs){
+    if(g[1]-g[0]<2)continue;
+    const last=out[out.length-1];
+    if(last&&g[0]-last[1]<=2)last[1]=g[1];else out.push(g);
+  }
+  return out;
+}
+
+/* 词横向范围：加权字符占比锚点（空格 0.55）→ 吸附最近词段边界；
+   基线取 [xa,xb] 列内实际墨迹最低行（排除满宽印刷线行），返回自然像素坐标 */
+function rvWordSpanInBand(ctx,band,lineText,ci0,ci1){
+  const nonSpace=(String(lineText).match(/\S/g)||[]).length||1;
+  const estCharW=(band.sx1-band.sx0+1)/nonSpace;
+  const segs=rvBandSegments(ctx,band);
+  let tot=0,pre=0,spanW=0;
+  for(let i=0;i<lineText.length;i++){
+    const wt=/\s/.test(lineText[i])?0.55:1;
+    tot+=wt;if(i<ci0)pre+=wt;if(i>=ci0&&i<ci1)spanW+=wt;
+  }
+  const bandW=band.sx1-band.sx0+1;
+  const px0=band.sx0+(pre/Math.max(1,tot))*bandW;
+  const px1=band.sx0+((pre+spanW)/Math.max(1,tot))*bandW;
+  const near=function(p,pickFirst){
+    let best=null,bd=1e9;
+    for(const g of segs){
+      const inX=p>=g[0]-estCharW&&p<=g[1]+estCharW;
+      const dd=inX?0:Math.min(Math.abs(p-g[0]),Math.abs(p-g[1]));
+      if(dd<bd-0.01||(dd===bd&&best&&(pickFirst?g[0]<best[0]:g[1]>best[1]))){bd=dd;best=g;}
+    }
+    return best;
+  };
+  const a=near(px0,true),b2=near(px1-estCharW*0.5,false);
+  let xa=a?a[0]:px0,xb=b2?b2[1]:px1;
+  if(xb<xa){const t=xa;xa=Math.min(xa,xb);xb=Math.max(t,xb);}
+  const w=ctx.w,ink=ctx.ink;
+  const bwid=band.sx1-band.sx0+1;
+  const rowCnt=new Int32Array(band.sy1-band.sy0+1);
+  for(let y=band.sy0;y<=band.sy1;y++){let c=0;for(let x=band.sx0;x<=band.sx1;x++)if(ink[y*w+x])c++;rowCnt[y-band.sy0]=c;}
+  let bottom=band.sy0;
+  for(let x=Math.round(xa);x<=Math.round(xb);x++){
+    for(let y=band.sy1;y>=band.sy0;y--){
+      if(ink[y*w+x]&&rowCnt[y-band.sy0]<=bwid*0.85){if(y>bottom)bottom=y;break;}
+    }
+  }
+  return {xa:xa/ctx.scale,xb:(xb+1)/ctx.scale,yBottom:bottom/ctx.scale};
+}
+
 const rvErrHits={};
 function rvDrawErrors(){
   const on=document.getElementById('rvErrToggle');
@@ -2523,25 +2814,69 @@ function rvDrawErrors(){
       };
       const hits=[];
       ctx.lineCap='round';
+      const wave=(xa,xb,y,lw)=>{
+        ctx.beginPath();
+        const step=Math.max(6,W*0.008);
+        for(let x=xa;x<=xb+0.1;x+=step){
+          const yy=y+Math.sin((x-xa)/step*Math.PI)*lw*0.8;
+          if(x<=xa)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);
+        }
+        ctx.lineTo(xb,y);
+        ctx.stroke();
+      };
+      let inkCtx=null,aligned=null;
       errs.forEach((e,n)=>{
+        if(e.li==null){
+          // 新链路：假词框不可信——墨迹行带 DP 对齐转录行，词边界全行搜词，
+          // 横向吸附带内词段、基线取词底；全转录搜不到的词宁可不画也不整行误导
+          if(!inkCtx)inkCtx=rvInkCtx(img);
+          if(!aligned)aligned=rvAlignBands(rvExtractBands(inkCtx,lines.length),lines.length);
+          let hit=null;
+          if(e.line>0&&e.line<=lines.length){
+            const idx=rvMatchInText(lines[e.line-1],e.word);
+            if(idx>=0)hit={li:e.line-1,ci0:idx,ci1:idx+e.word.length};
+          }
+          if(!hit)hit=rvSearchWord(lines,e.word);
+          if(!hit)return;
+          const band=aligned[hit.li];
+          if(!band)return;
+          const spans=[];
+          if(hit.joinNext){
+            const cut=hit.cutLen||lines[hit.li].length;
+            spans.push(rvWordSpanInBand(inkCtx,band,lines[hit.li],hit.ci0,cut));
+            const nb=aligned[hit.li+1];
+            if(nb)spans.push(rvWordSpanInBand(inkCtx,nb,lines[hit.li+1],0,Math.max(1,hit.ci1-cut)));
+          }else if(hit.ci1>lines[hit.li].length){
+            spans.push(rvWordSpanInBand(inkCtx,band,lines[hit.li],hit.ci0,lines[hit.li].length));
+            const nb=aligned[hit.li+1];
+            if(nb)spans.push(rvWordSpanInBand(inkCtx,nb,lines[hit.li+1],0,hit.ci1-lines[hit.li].length-1));
+          }else{
+            spans.push(rvWordSpanInBand(inkCtx,band,lines[hit.li],hit.ci0,hit.ci1));
+          }
+          const lw=Math.max(3,Math.round(H*0.006));
+          ctx.strokeStyle='#e11d48';ctx.lineWidth=lw;
+          let hx0=1/0,hx1=-1/0;
+          for(const sp of spans){
+            const pad=Math.max(2,(sp.xb-sp.xa)*0.06);
+            const xa=Math.max(0,sp.xa-pad),xb=Math.min(W,sp.xb+pad);
+            wave(xa,xb,sp.yBottom+lw*1.4,lw);
+            if(xa<hx0)hx0=xa;
+            if(xb>hx1)hx1=xb;
+          }
+          const r0=Math.max(9,Math.round(H*0.016));
+          const cx=Math.max(r0+2,hx0-r0*1.5),cy=Math.max(r0+2,band.y0-r0*0.9);
+          ctx.fillStyle='#e11d48';
+          ctx.beginPath();ctx.arc(cx,cy,r0,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle='#fff';
+          ctx.font='700 '+Math.round(r0*1.25)+'px system-ui,sans-serif';
+          ctx.textAlign='center';ctx.textBaseline='middle';
+          ctx.fillText(String(n+1),cx,cy+r0*0.08);
+          hits.push({x:hx0,y:band.y0,w:Math.max(1,hx1-hx0),h:(band.y1-band.y0)+lw*3,e:e,n:n+1,dl:hit.li+1});
+          return;
+        }
         let span=rvWordSpan(e.line>0?lines[e.line-1]:'',e.word);
         let band;
-        if(e.li==null){
-          // 新链路：假词框不可信，用行号对位墨迹行带；行号失配时全图搜词重定行
-          if(!bands)bands=rvInkBands(img,lines.length);
-          let ln=e.line;
-          if(!span){
-            for(let i=0;i<lines.length;i++){span=rvWordSpan(lines[i],e.word);if(span){ln=i+1;break;}}
-          }
-          band=ln>0&&ln<=bands.length?bands[ln-1]:null;
-          if(!band&&e.box&&e.box.every(v=>isFinite(v))&&bands.length){
-            // 词不在任何转录行文本里（模型抄错词形）：退而按假词框的 y 中点就近猜行带
-            const yc=(e.box[1]+e.box[3])/2000*H;
-            let bi=-1,bd=1/0;
-            bands.forEach((b,i)=>{const d=Math.abs((b.y0+b.y1)/2-yc);if(d<bd){bd=d;bi=i;}});
-            band=bi>=0?bands[bi]:null;
-          }
-        }else if(e.box&&e.box.every(v=>isFinite(v))){
+        if(e.box&&e.box.every(v=>isFinite(v))){
             const g=boxBands(e.box),R=g.R,bb=g.b;
             if(bb.length===e.ln)band=bb[Math.min(e.li,bb.length-1)];
             else if(span&&bb.length){
@@ -2615,7 +2950,8 @@ function rvDrawErrors(){
     const ny=(e.clientY-r.top)*(img.naturalHeight/r.height);
     const hit=hits.find(hh=>nx>=hh.x&&nx<=hh.x+hh.w&&ny>=hh.y&&ny<=hh.y+hh.h);
     if(!hit){tip.style.display='none';return;}
-    tip.innerHTML='<b>'+hit.n+'. '+(hit.e.line?'行'+hit.e.line+' ':'')+(TL[hit.e.type]||hit.e.type)+'</b><br>原词：'+esc(hit.e.word)
+    const dl=hit.dl||hit.e.line;
+    tip.innerHTML='<b>'+hit.n+'. '+(dl?'行'+dl+' ':'')+(TL[hit.e.type]||hit.e.type)+'</b><br>原词：'+esc(hit.e.word)
       +(hit.e.suggest?'<br>建议：'+esc(hit.e.suggest):'')
       +(hit.e.reason?'<br>'+esc(hit.e.reason):'');
     tip.style.display='block';
@@ -4150,7 +4486,7 @@ async function scCutByTemplate(dataUrl,template,binarUrl,binAll){
       part:'',qno:'',type:'student',channel:'multimodal',
       box:{x:+parseFloat(r0.x),y:+parseFloat(r0.y),w:+parseFloat(r0.w),h:+parseFloat(r0.h)},
       mergedFrom:studentRegions.length,
-      image:merged.toDataURL('image/jpeg',0.85)
+      image:merged.toDataURL('image/png')
     });
   }
   Object.keys(groups).forEach(key=>{
@@ -4173,7 +4509,7 @@ async function scCutByTemplate(dataUrl,template,binarUrl,binAll){
       type:r0.type||'',channel:(r0.type==='choice')?'omr':'multimodal',
       box:{x:+parseFloat(r0.x),y:+parseFloat(r0.y),w:+parseFloat(r0.w),h:+parseFloat(r0.h)},
       mergedFrom:rs.length,
-      image:merged.toDataURL('image/jpeg',0.85)
+      image:merged.toDataURL('image/png')
     });
   });
   return crops;
@@ -4624,7 +4960,7 @@ function camGrab(){
   if(w>cap){ h=Math.round(h*cap/w); w=cap; }
   const c=document.createElement('canvas'); c.width=w; c.height=h;
   c.getContext('2d').drawImage(v,0,0,w,h);
-  return c.toDataURL('image/jpeg',0.9);
+  return c.toDataURL('image/png');
 }
 function camFlash(){ const f=document.getElementById('camFlash'); if(!f)return; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 /* ---------- 拍照模式采集（ImageCapture takePhoto 走设备静态图像档，拿视频流给不了的最高档） ---------- */
@@ -4672,7 +5008,8 @@ async function camPhotoGrab(){
     finally{ try{bmp.close();}catch(e){} }
   } finally { if(timer)clearTimeout(timer); }
 }
-/* 完整照片：原图按取景样式叠画纸张边界蓝框，随卡入库供复核回看 */
+/* 取景缩略图：原图叠画纸张边界蓝框，只在拍摄队列里给教师看，不入库不参与识别。
+   这里刻意留 JPEG —— 连拍最多 40 张全部驻留内存，PNG 会把堆占用翻五倍 */
 function camAnnotate(dataUrl,quad){
   return new Promise(function(res,rej){
     const im=new Image();
@@ -4714,7 +5051,7 @@ async function camShotPack(){
   try{ s.annot=await camAnnotate(s.dataUrl,s.quad); }catch(e){}
   return s;
 }
-function camName(){ Cam.seq++; return '高拍仪_'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'_'+String(Cam.seq).padStart(3,'0')+'.jpg'; }
+function camName(){ Cam.seq++; return '高拍仪_'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'_'+String(Cam.seq).padStart(3,'0')+'.png'; }
 function camNeedScan(){
   const examSel=document.getElementById('scExam');
   if(!examSel||!examSel.value){ toast('请先在「扫描答题卡」选择考试场次'); go('scan'); return false; }

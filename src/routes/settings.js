@@ -3,7 +3,8 @@
  */
 const crypto = require('crypto');
 const express = require('express');
-const { ocrProbe, DS_OCR_DEFAULT_BASE_URL, DS_OCR_PURPOSES } = require('../services/deepseek-ocr');
+const { ocrProbe, DS_OCR_DEFAULT_BASE_URL, DS_OCR_PURPOSES, makeTestPng } = require('../services/deepseek-ocr');
+const { chatCompletion } = require('../services/llm-client');
 
 // 主密钥必须从环境变量注入，不使用硬编码默认值
 const MASTER_KEY_RAW = process.env.LLM_ENCRYPTION_KEY || process.env.JWT_SECRET;
@@ -103,7 +104,8 @@ function createSettingsRouter(adapter) {
     }
   });
 
-  // LLM 连通性测试：用已存 Key 真实调用一次 chat/completions（极小请求）
+  // LLM 连通性测试：一次最小真实多模态请求（内置测试 PNG + 要求 JSON 直出），
+  // 同时验证 base_url（/v1 前缀自动探测）、模型名、Key 与 JSON 指令遵循能力
   router.post('/llm/test', async (req, res) => {
     try {
       const teacherId = req.teacherId;
@@ -119,33 +121,28 @@ function createSettingsRouter(adapter) {
 
       const baseUrl = setting.base_url || 'https://api.deepseek.com';
       const model = setting.model || 'deepseek-flash';
-      const chat = String(baseUrl).replace(/\/+$/, '') + '/chat/completions';
-      const body = {
-        model,
-        messages: [{ role: 'user', content: '连通性测试，请仅回复“OK”两个字符' }],
-        temperature: 0, max_tokens: 16,
-      };
-      if (/deepseek/i.test(model)) body.thinking = { type: 'disabled' };
+      const testImg = 'data:image/png;base64,' + makeTestPng().toString('base64');
 
       const t0 = Date.now();
-      let resp;
+      let r;
       try {
-        resp = await fetch(chat, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
-          body: JSON.stringify(body),
-          signal: AbortSignal.timeout(30000),
+        r = await chatCompletion({
+          baseUrl, apiKey, model,
+          messages: [{ role: 'user', content: [
+            { type: 'text', text: '这是连通性测试。请严格只输出如下 JSON，不要任何其它文字：{"ok":true}' },
+            { type: 'image_url', image_url: { url: testImg, detail: 'low' } },
+          ] }],
+          temperature: 0, maxTokens: 64,
+          responseFormat: { type: 'json_object' },
+          thinking: /deepseek/i.test(model) ? { type: 'disabled' } : undefined,
+          timeoutMs: 60000,
         });
       } catch (e) {
-        return res.status(502).json({ success: false, error: '请求模型服务失败：' + e.message });
+        return res.status(502).json({ success: false, error: e.message });
       }
-      if (!resp.ok) {
-        const txt = await resp.text().catch(() => '');
-        return res.status(502).json({ success: false, error: '模型服务返回 HTTP ' + resp.status + ' ' + txt.slice(0, 200) });
+      if (!String(r.text || '').trim()) {
+        return res.status(502).json({ success: false, error: '模型返回正文为空，请确认该模型支持图像输入并检查其输出配额' });
       }
-      const json = await resp.json();
-      const msg = json && json.choices && json.choices[0] && json.choices[0].message;
-      if (!msg) return res.status(502).json({ success: false, error: '模型服务返回结构异常' });
 
       const latencyMs = Date.now() - t0;
       const now = new Date().toISOString();
@@ -153,7 +150,7 @@ function createSettingsRouter(adapter) {
 
       res.json({
         success: true,
-        message: '连通性测试通过',
+        message: '连通性与图像理解测试通过',
         model,
         latency_ms: latencyMs,
         tested_at: now,

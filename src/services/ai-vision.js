@@ -6,12 +6,15 @@
  *   - 答题切图逐行转录作答原文并给出行坐标框，报告拼写与语法错误
  *     （附错误文字坐标），不检查标点，并按 rubric 打分。
  * 坐标统一为所在切图内 0–1000 归一化的 [x1,y1,x2,y2]。
+ * 判分模型只配置 base_url / 模型名 / API Key 三项，OpenAI 兼容协议的字段差异
+ * 由 llm-client 运行时自动探测降级；模型吐绝对像素坐标时按切图实际宽高折算。
  * 未配置有效 API Key 直接抛错提示配置；调用失败或返回无法解析时报错，
  * 不再降级为模拟识别。
  *
  * 选择题仍按题库标准答案自动核对（0/满分），主观题取模型分并截断到 0..满分。
  */
 const { decryptKey } = require('../routes/settings');
+const { chatCompletion } = require('./llm-client');
 
 function normPart(p) {
   return String(p == null ? '' : p).replace(/^part\s*/i, '').trim();
@@ -102,49 +105,29 @@ function buildPrompt(questions, cropMeta, mapping, hasStudent) {
   return rules.join('\n');
 }
 
-function chatUrl(baseUrl) {
-  return String(baseUrl || 'https://api.deepseek.com')
-    .replace(/\/+$/, '') + '/chat/completions';
-}
-
-// 单次 AI 调用超时：整卡多切图一次性提交并输出带坐标的 JSON，输出量大，给足余量
-const AI_CALL_TIMEOUT_MS = Number(process.env.AI_CALL_TIMEOUT_MS) || 180000;
-
-/** 结构化 JSON 调用：学生信息 + 全部答题切图一次性提交 */
+/**
+ * 结构化 JSON 调用：学生信息 + 全部答题切图一次性提交。
+ * response_format/thinking 一并下发（非 DeepSeek 端点若不支持会由
+ * llm-client 按报错自动剥字段重试），输出被截断时报明确错误。
+ */
 async function callChat({ baseUrl, model, apiKey, systemPrompt, images }) {
   const content = [{ type: 'text', text: systemPrompt }];
   for (const dataUrl of images) {
     content.push({ type: 'image_url', image_url: { url: dataUrl, detail: 'high' } });
   }
   const useModel = model || 'deepseek-flash';
-  const body = {
+  const r = await chatCompletion({
+    baseUrl, apiKey,
     model: useModel,
     messages: [{ role: 'user', content }],
-    temperature: 0, max_tokens: 12000,
-  };
-  // DeepSeek 官方：思考模式默认开启，会吞掉输出额度且忽略 temperature；
-  // 结构化直出任务关闭思考并强制 JSON Object 输出，保证可解析。
-  if (/deepseek/i.test(useModel)) {
-    body.thinking = { type: 'disabled' };
-    body.response_format = { type: 'json_object' };
-  }
-  const resp = await fetch(chatUrl(baseUrl), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(AI_CALL_TIMEOUT_MS),
+    temperature: 0, maxTokens: 12000,
+    responseFormat: { type: 'json_object' },
+    thinking: /deepseek/i.test(useModel) ? { type: 'disabled' } : undefined,
   });
-  if (!resp.ok) {
-    const txt = await resp.text().catch(() => '');
-    throw new Error('AI HTTP ' + resp.status + ' ' + txt.slice(0, 300));
+  if (r.finishReason === 'length') {
+    throw new Error('模型输出被截断（finish_reason=length），未得到完整 JSON');
   }
-  const json = await resp.json();
-  const msg = json && json.choices && json.choices[0] && json.choices[0].message;
-  if (!msg) throw new Error('AI 返回结构异常');
-  if (Array.isArray(msg.content)) {
-    return msg.content.filter(c => c.type === 'text').map(c => c.text || '').join('');
-  }
-  return String(msg.content || '');
+  return r.text;
 }
 
 function extractJson(text) {
@@ -158,16 +141,50 @@ function extractJson(text) {
   try { return JSON.parse(s); } catch (e) { return null; }
 }
 
-/** 归一化坐标框：必须为 4 个有限数，收敛到 0–1000 整数 */
-function normBox(b) {
+/** 从 dataURL 读图片像素宽高（PNG/JPEG），失败返回 null；用于绝对坐标折算 */
+function dataUrlSize(dataUrl) {
+  const m = /^data:[^;,]+;base64,(.*)$/s.exec(String(dataUrl || ''));
+  if (!m) return null;
+  let buf;
+  try { buf = Buffer.from(m[1], 'base64'); } catch (e) { return null; }
+  if (buf.length > 24 && buf.readUInt32BE(12) === 0x49484452) {
+    const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);
+    return w > 0 && h > 0 ? { w, h } : null;
+  }
+  if (buf.length > 11 && buf[0] === 0xFF && buf[1] === 0xD8) {
+    for (let o = 2; o + 9 < buf.length;) {
+      if (buf[o] !== 0xFF) { o++; continue; }
+      const mk = buf[o + 1];
+      if (mk >= 0xC0 && mk <= 0xCF && mk !== 0xC4 && mk !== 0xC8 && mk !== 0xCC) {
+        const h = buf.readUInt16BE(o + 5), w = buf.readUInt16BE(o + 7);
+        return w > 0 && h > 0 ? { w, h } : null;
+      }
+      o += 2 + buf.readUInt16BE(o + 2);
+    }
+  }
+  return null;
+}
+
+/**
+ * 归一化坐标框：必须为 4 个有限数，收敛到 0–1000 整数。
+ * 任一值 >1000 视为模型吐了绝对像素坐标：已知切图宽高时按比例折算，
+ * 未知时退回 clamp。
+ */
+function normBox(b, dims) {
   if (!Array.isArray(b) || b.length !== 4) return null;
   const v = b.map(Number);
   if (!v.every(x => isFinite(x))) return null;
-  return v.map(x => Math.min(1000, Math.max(0, Math.round(x))));
+  let s = v;
+  if (Math.max(v[0], v[1], v[2], v[3]) > 1000) {
+    if (dims && dims.w > 0 && dims.h > 0) {
+      s = [v[0] / dims.w * 1000, v[1] / dims.h * 1000, v[2] / dims.w * 1000, v[3] / dims.h * 1000];
+    }
+  }
+  return s.map(x => Math.min(1000, Math.max(0, Math.round(x))));
 }
 
 /** 模型返回的逐行转录 → [{text, box}]；无 lines 时按 recognized 拆行、box 为空 */
-function normalizeLines(list, recognized) {
+function normalizeLines(list, recognized, dims) {
   const arr = Array.isArray(list) && list.length ? list : null;
   if (!arr) {
     return String(recognized || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean)
@@ -178,7 +195,7 @@ function normalizeLines(list, recognized) {
     if (!l || typeof l !== 'object') continue;
     const text = String(l.text || l.line || '').trim();
     if (!text) continue;
-    out.push({ text, box: normBox(l.box || l.bbox) });
+    out.push({ text, box: normBox(l.box || l.bbox, dims) });
     if (out.length >= 200) break;
   }
   return out;
@@ -188,7 +205,7 @@ function normalizeLines(list, recognized) {
  * 归一化错误清单（拼写+语法）：type 缺省按 spelling；box 为词/短语级坐标，
  * 缺失时由前端按行兜底定位。line 为该词命中的转录行号（从 1 起），命中不了给 0。
  */
-function normalizeErrors(list, lineTexts) {
+function normalizeErrors(list, lineTexts, dims) {
   if (!Array.isArray(list)) return [];
   const out = [];
   for (const e of list) {
@@ -196,16 +213,35 @@ function normalizeErrors(list, lineTexts) {
     const word = String(e.word || e.original || '').trim();
     if (!word) continue;
     const wl = word.toLowerCase();
+    let re = null;
+    try { re = new RegExp('(?<![a-z0-9])' + wl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z0-9])'); } catch (err) { re = null; }
+    const hitLine = (t) => (re ? re.test(t) : t.indexOf(wl) >= 0);
     let line = 0;
+    // 词边界优先，防 "is" 命中 "history" 之类的子串误判行号
     for (let i = 0; i < lineTexts.length; i++) {
-      if (String(lineTexts[i] || '').toLowerCase().indexOf(wl) >= 0) { line = i + 1; break; }
+      if (hitLine(String(lineTexts[i] || '').toLowerCase())) { line = i + 1; break; }
+    }
+    // 连字符跨行：词被拆写到下一行行首
+    if (!line) {
+      for (let i = 0; i + 1 < lineTexts.length; i++) {
+        const a = String(lineTexts[i] || '');
+        if (!/-[\s,.;]*$/.test(a)) continue;
+        const joined = (a.replace(/-[\s,.;]*$/, '') + String(lineTexts[i + 1] || '')).toLowerCase();
+        if (hitLine(joined)) { line = i + 1; break; }
+      }
+    }
+    // 词形被模型改写时退回子串匹配
+    if (!line) {
+      for (let i = 0; i < lineTexts.length; i++) {
+        if (String(lineTexts[i] || '').toLowerCase().indexOf(wl) >= 0) { line = i + 1; break; }
+      }
     }
     out.push({
       word,
       suggest: String(e.suggest || e.correction || '').trim(),
       type: String(e.type || '').toLowerCase() === 'grammar' ? 'grammar' : 'spelling',
       reason: String(e.reason || e.explain || '').trim(),
-      box: normBox(e.box || e.bbox),
+      box: normBox(e.box || e.bbox, dims),
       line,
     });
     if (out.length >= 60) break;
@@ -262,9 +298,10 @@ function reconcile(cropMeta, mapping, rawResults) {
         let sc = Number(r.score);
         if (!isFinite(sc)) sc = 0;
         out.score = Math.min(out.per_score, Math.max(0, Math.round(sc * 10) / 10));
-        const lines = normalizeLines(r.lines, recognized);
+        const dims = dataUrlSize(m.crop.imageDataUrl);
+        const lines = normalizeLines(r.lines, recognized, dims);
         if (lines.length) out.lines = lines;
-        const errs = normalizeErrors(r.errors, lines.length ? lines.map(l => l.text) : []);
+        const errs = normalizeErrors(r.errors, lines.length ? lines.map(l => l.text) : [], dims);
         if (errs.length) out.errors = errs;
       }
       results.push(out);
@@ -302,7 +339,11 @@ async function recognize({ adapter, teacherId, questions, cropMeta, studentCrop 
       const j = extractJson(rawText);
       if (j && Array.isArray(j.results) && j.results.length) parsed = j;
       else lastErr = new Error('模型返回内容无法解析为规定 JSON');
-    } catch (e) { lastErr = e; }
+    } catch (e) {
+      lastErr = e;
+      // 输出截断与同参数重试结果一致，不再重掷浪费调用
+      if (/截断/.test(e.message)) break;
+    }
   }
   if (!parsed) {
     throw new Error('AI 识别失败：' + ((lastErr && lastErr.message) || '未知错误'));
